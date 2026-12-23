@@ -17,6 +17,7 @@
 #include "view/view.h"
 #include "canvas.h"
 #include "debug_env.h"
+#include "dissolve.h"
 #include "log.h"
 
 /* the screen port's, the Europe (background) port's, the selftest's (N_OWN); then two over
@@ -551,6 +552,13 @@ const uint8_t *canvas_front_tags(void)
 
 /* ---------------------------------------------------------------- the operations, drawn */
 
+static void front_changed(void)
+{
+    s_front_gen++;
+    if (s_front_watch)
+        s_front_watch();
+}
+
 void canvas_to_front(const DosPort &src, int sx, int sy, int dx, int dy, int w, int h)
 {
     if (!s_front.px)
@@ -584,9 +592,49 @@ void canvas_to_front(const DosPort &src, int sx, int sy, int dx, int dy, int w, 
         else
             memset(t, TAG_GAME, w);
     }
-    s_front_gen++;
-    if (s_front_watch)
-        s_front_watch();
+    front_changed();
+}
+
+/* refresh_map's dissolve of the whole wide screen, as the original's timed_copy dissolves its
+ * 64 000 bytes: the front still shows the old screen and the finished one is in src. */
+void canvas_dissolve_to_front(const DosPort &src, int16_t pace)
+{
+    Canvas *s = canvas_of(src);
+    uint64_t dur = backend_realtime() ? dissolve_us(pace) : 0;
+    if (!s || !s->px || !s_front.px || dur == 0 || s->w <= 0 || s->h <= 0
+        || (uint64_t)s->w * (uint64_t)s->h > UINT32_MAX) {
+        canvas_to_front(src, 0, 0, 0, 0, src.w, src.h);
+        return;
+    }
+    int w = s->w < s_front.w ? s->w : s_front.w;
+    int h = s->h < s_front.h ? s->h : s_front.h;
+    PixelDissolve order;
+    order.start((uint32_t)w * (uint32_t)h);
+    uint64_t t0 = backend_now_us();
+    uint32_t last = 0;
+    for (;;) {
+        uint64_t elapsed = backend_now_us() - t0;
+        uint32_t want = elapsed >= dur ? order.total : (uint32_t)(elapsed * order.total / dur);
+        while (order.revealed < want) {
+            uint32_t i = order.next();
+            int x = (int)(i % (uint32_t)w);
+            int y = (int)(i / (uint32_t)w);
+            size_t di = (size_t)y * (size_t)s_front.w + (size_t)x;
+            size_t si = (size_t)y * (size_t)s->w + (size_t)x;
+            s_front.px[di] = s->px[si];
+            if (s_front.tag)
+                s_front.tag[di] = s->tag ? s->tag[si] : (uint8_t)TAG_GAME;
+        }
+        if (order.revealed != last) {
+            last = order.revealed;
+            front_changed();
+        }
+        if (order.revealed >= order.total)
+            break;
+        platform_poll();
+    }
+    if (last != order.total || last == 0)
+        front_changed();
 }
 
 int16_t canvas_fill_rect(int16_t x, int16_t y, int16_t w, const DosPort &port, int16_t h, char color)

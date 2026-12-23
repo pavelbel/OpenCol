@@ -72,6 +72,7 @@ int backend_wheel(void);
 float backend_wheel_amount(void);
 int backend_realtime(void);
 uint64_t backend_now_us(void);
+void platform_poll(void); /* a polling place: the events, the timer and the mouse meanwhile */
 void stack_paint(void);
 int16_t stack_used(void);
 void *umb_alloc(int32_t size);

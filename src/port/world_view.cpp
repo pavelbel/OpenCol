@@ -13,6 +13,7 @@
 #include "view/view.h"
 #include "canvas.h"
 #include "debug_env.h"
+#include "dissolve.h"
 #include "draw_check.h"
 #include "world_compose.h"
 #include "world_view.h"
@@ -64,6 +65,11 @@ static struct {
     uint8_t px[TILE * TILE], mask[TILE * TILE];
 } s_slide;
 static uint64_t s_slide_until; /* (the pointer through the camera a moment after it) */
+
+/* refresh_map's dissolve of the world's own picture: the old picture is kept while the new one
+ * is brought over in the original's pixel order. The game's screen is not this picture. */
+static std::vector<uint8_t> s_dissolve_from, s_dissolve_to;
+static PixelDissolve s_dissolve_order;
 
 /* OPENCOL_WORLD_SELFTEST=N: the checks' count, the slides' steps followed, the failures */
 static int s_selftest = -1, s_selftest_n;
@@ -345,6 +351,61 @@ static void update(bool all)
         s_keys.swap(keys);
         s_global_key = global;
     }
+}
+
+/* refresh_map's dissolve in the world view. The game has already drawn its finished screen into
+ * g_screen_port and the world still holds the picture before the fight. Take that old picture,
+ * let update draw the new unit pieces into it, then bring the new picture over in the order the
+ * original's timed_copy used (and for the pace refresh_map passes). The game's thread waits here
+ * while platform_poll lets the window present each step, as the original waited in timed_copy. */
+void world_view_dissolve(int16_t pace)
+{
+    uint64_t dur = backend_realtime() ? dissolve_us(pace) : 0;
+    if (!wanted() || !s_drawn || s_busy || s_slide.on || dur == 0 || s_w <= 0 || s_h <= 0
+        || (uint64_t)s_w * (uint64_t)s_h > UINT32_MAX)
+        return;
+    size_t bytes = (size_t)s_w * (size_t)(s_h + 8);
+    if (s_px.size() != bytes)
+        return;
+    s_dissolve_from = s_px;
+    s_busy = true;
+    update(false);
+    if (s_px.size() != bytes) { /* the map cannot change size here, but never outlive the buffer */
+        s_busy = false;
+        s_dissolve_from.clear();
+        return;
+    }
+    s_dissolve_to = s_px;
+    s_px = s_dissolve_from;
+    s_dissolve_order.start((uint32_t)s_w * (uint32_t)s_h);
+    uint64_t t0 = backend_now_us();
+    s_live = 0; /* (the cursor is hidden while the screen dissolves, as refresh_map hid it) */
+    s_gen++;
+    for (;;) {
+        uint64_t elapsed = backend_now_us() - t0;
+        uint32_t want = elapsed >= dur ? s_dissolve_order.total
+                                       : (uint32_t)(elapsed * s_dissolve_order.total / dur);
+        bool drew = false;
+        while (s_dissolve_order.revealed < want) {
+            size_t at = (size_t)8 * (size_t)s_w + s_dissolve_order.next();
+            s_px[at] = s_dissolve_to[at];
+            drew = true;
+        }
+        if (drew)
+            s_gen++;
+        if (s_dissolve_order.revealed >= s_dissolve_order.total)
+            break;
+        platform_poll();
+    }
+    s_px.swap(s_dissolve_to);
+    s_dissolve_from.clear();
+    s_dissolve_to.clear();
+    s_gen++;
+    s_busy = false;
+    uint64_t now = backend_now_us();
+    s_live = now;
+    s_check_next = now + CHECK_US;
+    platform_poll();
 }
 
 /* ---------------------------------------------------------------- the game and the camera */

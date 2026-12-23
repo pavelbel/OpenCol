@@ -143,6 +143,9 @@ void display_write_ppm(const char *path);
  * canvas */
 Canvas *canvas_front(void);
 void canvas_to_front(const DosPort &src, int sx, int sy, int dx, int dy, int w, int h);
+/* refresh_map's whole-screen copy to the front, brought over in the original's dissolve order:
+ * the front holds the old picture first. Without the host's clock it is a plain copy. */
+void canvas_dissolve_to_front(const DosPort &src, int16_t pace);
 
 /* The screen's layout (docs/resolution-plan.md). n is a position on the original's 320 x 200
  * screen, kept at its distance from the screen's right edge (LAYOUT_R), its bottom edge

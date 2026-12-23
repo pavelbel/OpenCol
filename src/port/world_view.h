@@ -37,6 +37,10 @@ void world_view_point(void);
 /* the window's frame (sdl.cpp, as it presents): the same while the loop is away, the camera gliding
  * to the game's view when the game moved it; the game's view is not moved */
 void world_view_frame(void);
+/* refresh_map's whole-screen dissolve, on the world's own picture: the picture the window shows
+ * next is brought over from the old one in the original's pixel order and at its pace. Does
+ * nothing when the world view is not shown; the caller still copies the game's screen. */
+void world_view_dissolve(int16_t pace);
 
 /* A unit slides from a square to the next (slide_icon, pieces.cpp): while one lives the world is
  * drawn without the unit, and the window draws its picture between the two squares, at the step the

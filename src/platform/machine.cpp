@@ -25,6 +25,7 @@
 #include "soundcard.h"
 #include "debug_env.h"
 #include "log.h"
+#include "dissolve.h"
 
 /* the modules' cells in the data segment, by address */
 #define DW(off) (*(uint16_t *)(g_dgroup + (off)))
@@ -887,9 +888,32 @@ extern "C" void screen_blit(DosPort *port, int16_t sx, int16_t sy, int16_t dx, i
  * copying bytes to dst:FFFF as it times a retrace: not reproduced.) */
 extern "C" void timed_copy(void *src, void *dst, int16_t n)
 {
-    (void)n;
     g_mem[0x440] = 0;
-    memmove(lin(FP_SEG(dst), 0), lin(FP_SEG(src), 0), 0xfa00);
+    uint8_t *to = lin(FP_SEG(dst), 0);
+    const uint8_t *from = lin(FP_SEG(src), 0);
+    uint64_t dur = backend_realtime() ? dissolve_us(n) : 0;
+    if (dur == 0) {
+        memmove(to, from, 0xfa00);
+        return;
+    }
+    /* The original's paced copy: the game waits while the screen is brought over in the shift
+     * register's order. platform_poll is the game's waiting place, so the host presents the
+     * frames as they are revealed (and still takes the window's events). */
+    PixelDissolve order;
+    order.start(0xfa00);
+    uint64_t t0 = backend_now_us();
+    for (;;) {
+        uint64_t elapsed = backend_now_us() - t0;
+        uint32_t want = elapsed >= dur ? order.total : (uint32_t)(elapsed * order.total / dur);
+        while (order.revealed < want) {
+            uint32_t i = order.next();
+            to[i] = from[i];
+        }
+        if (order.revealed >= order.total)
+            break;
+        platform_poll();
+    }
+    platform_poll();
 }
 
 /* ---------------------------------------------------------------- sound

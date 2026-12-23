@@ -7,13 +7,19 @@
 #include "map/map.h"
 #include "ui/ui.h"
 #include "units/units.h"
+#include "world_view.h"
 
 void refresh_map(int16_t n)
 {
     mouse_hide();
-    if (port_is_canvas(g_screen_port)) /* the wide view's screen (canvas.h) */
-        canvas_to_front(g_screen_port, 0, 0, 0, 0, g_screen_port.w, g_screen_port.h);
-    else
+    if (port_is_canvas(g_screen_port)) { /* the wide view's screen (canvas.h) */
+        if (world_view_shown()) {
+            /* the world has its own picture of the map: dissolve that, then the game's screen */
+            world_view_dissolve(n);
+            canvas_to_front(g_screen_port, 0, 0, 0, 0, g_screen_port.w, g_screen_port.h);
+        } else
+            canvas_dissolve_to_front(g_screen_port, n);
+    } else
         timed_copy(g_screen_port.bits, (void *)mem_far(0xa0000000), n);
     if (g_mouse_on)
         mouse_show();
