@@ -878,18 +878,29 @@ void draw_buildings(int16_t redraw)
     int16_t i;
     int16_t y;
     int16_t kind;
+    int16_t pass;
 
     frame_rect(-1, 7, 199, g_screen_port, 128, 0);
     fill_rect_parch(g_screen_port, 0, 8, 199, 120, 7);
-    for (i = 0; i < 15; i++) {
-        building = g_site_building[i];
-        x = g_site_pos[i].x;
-        y = g_site_pos[i].y + 8;
-        kind = g_site_kind[i];
-        if (building >= 0)
-            draw_a_building(building, x, y, kind);
-        else
-            draw_a_tree(x, y, kind);
+    /* With the stockade's units in rows, its site is drawn after the other sites: the upper
+     * rows rise into the docks' space, and the nearer stockade belongs in front of them. */
+    for (pass = 0; pass < 2; pass++) {
+        for (i = 0; i < 15; i++) {
+            building = g_site_building[i];
+            if (gate_rows_on(g_tile_colonists)
+                && base_building(building) == BUILDING_STOCKADE) {
+                if (pass == 0)
+                    continue;
+            } else if (pass != 0)
+                continue;
+            x = g_site_pos[i].x;
+            y = g_site_pos[i].y + 8;
+            kind = g_site_kind[i];
+            if (building >= 0)
+                draw_a_building(building, x, y, kind);
+            else
+                draw_a_tree(x, y, kind);
+        }
     }
     if (redraw != 0)
         screen_update(0, 8, 0, 8, 199, 120);
