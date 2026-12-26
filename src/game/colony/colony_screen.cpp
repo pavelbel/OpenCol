@@ -541,11 +541,16 @@ void colony_draw_title(int16_t refresh)
 /* opencol: the colonist units waiting at the stockade (Settings > Interface, colony-unit-rows).
  * With many of them the original squeezes every icon into one 65-pixel row; from 12 on, spread
  * them over two or three rows like the score screen's citizens.  The rows overlap vertically by
- * eight pixels and stay in the stockade's own strip.  Both draw_fort and the stockade's mouse
- * handling below use these functions, so a unit is drawn and selected at the same place. */
+ * eight pixels and stay in the stockade's own strip.  Numbered from the bottom, row 0 holds the
+ * first units in the stack and stays at the original row's place, row 1 takes the next units and
+ * is shifted four pixels right, and row 2 takes the farthest units and is shifted eight pixels
+ * right (a trial staircase).  Paint the top row first so the lower rows cover it, as the
+ * original's row lies in front.  Both draw_fort and the stockade's mouse handling below use
+ * these functions, so a unit is drawn and selected at the same place. */
 enum {
     GATE_SINGLE_MAX = 11,   /* the original's row is kept up to here */
     GATE_ROW_STEP = 8,
+    GATE_ROW_SHIFT = 4,     /* each row above the bottom moves this much farther right (trial) */
     GATE_CELL_WIDTH = 16,   /* the widest colonist icon (14) and its 2-pixel shadow offset */
     GATE_ROWS_MAX = 3,
     GATE_SCORE_STEP = 8     /* the score screen's spacing, used while a row has room for it */
@@ -556,7 +561,7 @@ struct GateRows {
     int16_t cols;
     int16_t step;
     int16_t x;
-    int16_t y;
+    int16_t bottom_y; /* the bottom (first) row: the original row's y */
 };
 
 static bool gate_rows_on(int16_t count)
@@ -583,15 +588,30 @@ static void gate_rows_layout(int16_t count, int16_t x, int16_t y, int16_t span, 
         grid.step = 1;
     width = (int16_t)(((grid.cols - 1) * grid.step) + GATE_CELL_WIDTH);
     grid.x = (int16_t)(x + ((span - width) >> 1));
-    grid.y = (int16_t)(y - (GATE_ROW_STEP * (rows - 1)));
+    grid.bottom_y = y;
 }
 
-/* the unit (0 is the first colonist unit in the stack) under the pointer, -1 for none.  Later
- * icons cover earlier ones, so look from the last drawn unit back, as in_icon_row does. */
+/* row 0 is the bottom row; each row above it moves another four pixels right */
+static int16_t gate_row_x(const GateRows &grid, int16_t col, int16_t row)
+{
+    int16_t x;
+
+    x = (int16_t)(grid.x + (col * grid.step) + (row * GATE_ROW_SHIFT));
+    return x;
+}
+
+static int16_t gate_row_y(const GateRows &grid, int16_t row)
+{
+    return (int16_t)(grid.bottom_y - (row * GATE_ROW_STEP));
+}
+
+/* the unit (0 is the first colonist unit in the stack) under the pointer, -1 for none.  The
+ * bottom row is painted last and covers the rows above it, and a row's right-hand icons cover
+ * its left-hand ones, so test the rows from the bottom up and each row from right to left. */
 static int16_t gate_rows_hit(int16_t count, int16_t x, int16_t y, int16_t span)
 {
     GateRows grid;
-    int16_t i;
+    int16_t slot;
     int16_t col;
     int16_t row;
     int16_t cx;
@@ -600,13 +620,16 @@ static int16_t gate_rows_hit(int16_t count, int16_t x, int16_t y, int16_t span)
     if (!gate_rows_on(count))
         return -1;
     gate_rows_layout(count, x, y, span, grid);
-    for (i = (int16_t)(count - 1); i >= 0; i--) {
-        col = (int16_t)(i % grid.cols);
-        row = (int16_t)(i / grid.cols);
-        cx = (int16_t)(grid.x + (col * grid.step));
-        cy = (int16_t)(grid.y + (row * GATE_ROW_STEP));
-        if (mouse_in_box(cx, cy, cx + GATE_CELL_WIDTH - 1, cy + 15))
-            return i;
+    for (row = 0; row < grid.rows; row++) {
+        for (col = (int16_t)(grid.cols - 1); col >= 0; col--) {
+            slot = (int16_t)((row * grid.cols) + col);
+            if (slot >= count)
+                continue;
+            cx = gate_row_x(grid, col, row);
+            cy = gate_row_y(grid, row);
+            if (mouse_in_box(cx, cy, cx + GATE_CELL_WIDTH - 1, cy + 15))
+                return slot;
+        }
     }
     return -1;
 }
@@ -628,37 +651,35 @@ void draw_fort(int16_t x, int16_t y, int16_t count)
         int16_t shown;
         int16_t col;
         int16_t row;
+        int16_t slot;
         int16_t cx;
         int16_t cy;
 
         shown = min(count, g_tile_colonists);
         gate_rows_layout(shown, x, y, g_slot_span[3], grid);
-        n2 = 0;
-        for (ux = top_unit_in_square(g_cur_colony_rec->x, g_cur_colony_rec->y); ux >= 0; ux = next_unit(ux)) {
-            if (is_colonist(ux) == 0)
-                continue;
-            if (n2 >= shown)
-                break;
-            colonist = guy_number_of_unit(ux);
-            pic = get_icon(colonist);
-            col = (int16_t)(n2 % grid.cols);
-            row = (int16_t)(n2 / grid.cols);
-            cx = (int16_t)(grid.x + (col * grid.step));
-            cy = (int16_t)(grid.y + (row * GATE_ROW_STEP));
-            piece_icon_draw(pic, cx, cy, 7);
-            n2++;
+        for (row = (int16_t)(grid.rows - 1); row >= 0; row--) { /* back to front: top row first */
+            for (col = 0; col < grid.cols; col++) {
+                slot = (int16_t)((row * grid.cols) + col);
+                if (slot >= shown)
+                    continue;
+                colonist = (int16_t)(g_cur_colony_rec->pop + slot);
+                pic = get_icon(colonist);
+                cx = gate_row_x(grid, col, row);
+                cy = gate_row_y(grid, row);
+                piece_icon_draw(pic, cx, cy, 7);
+            }
         }
         if (g_dragging != 0 && g_colony_drag_mode == CAREA_COLONISTS)
             sel = g_row_colonist;
         else
             sel = g_selected_colonist;
         sel = (int16_t)(sel - g_cur_colony_rec->pop);
-        if (sel >= 0 && sel < n2) {
+        if (sel >= 0 && sel < shown) {
             pic = get_icon((int16_t)(g_cur_colony_rec->pop + sel));
             col = (int16_t)(sel % grid.cols);
             row = (int16_t)(sel / grid.cols);
-            cx = (int16_t)(grid.x + (col * grid.step));
-            cy = (int16_t)(grid.y + (row * GATE_ROW_STEP));
+            cx = gate_row_x(grid, col, row);
+            cy = gate_row_y(grid, row);
             /* the frame last, over the rows that would otherwise cover its edges */
             frame_rect(cx - 1, cy + 1, (cx + g_icons->icon[pic].w) + 2, g_screen_port,
                        cy + g_icons->icon[pic].h, 10);

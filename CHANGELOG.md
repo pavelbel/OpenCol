@@ -75,9 +75,11 @@ Place menu, trade routes and boycotts, ships leaving an abandoned colony, Follow
 
 - **Stockade units in rows**: once twelve colonists wait at a colony's stockade, their icons are
   drawn in two rows above the gate, and from nineteen in three, instead of the original's one
-  crowded row; further units make the rows closer still. Every one is selected, dragged and
-  opened in the profession menu or Colonopedia at the same place it is drawn. **Stockade Units:
-  Single Row** in Settings > Interface gives the original's row. (next)
+  crowded row. The first units are in the bottom row and the farthest in the top row; counted
+  from the bottom, the second row is shifted four pixels right and the third another four.
+  Further units make the rows closer still. Every one is selected, dragged and opened in the
+  profession menu or Colonopedia at the same place it is drawn. **Stockade Units: Single Row**
+  in Settings > Interface gives the original's row. (next)
 - **Screen Size**: more of the map. The original shows 15 x 12 squares at 320 x 200; OpenCol
   can show it at 640 x 400 (35 x 24), 800 x 600 (45 x 37), 1280 x 800 or the whole window, with
   the menu bar and the sidebar filling the screen and the sidebar listing more of a stack. (0.4)

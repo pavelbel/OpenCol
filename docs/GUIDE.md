@@ -169,9 +169,12 @@ off in Settings.
   original's pages. Esc leaves a report; OK or Enter goes on to its next part.
 - **Stockade units in rows**: once twelve colonists wait at a colony's stockade, their icons take
   two rows above the gate, and from nineteen three rows, in the manner of the score screen's
-  citizens; more units share a row by moving closer together. The unit under the pointer is
-  still the one selected, dragged, or opened in the profession menu or Colonopedia. **Stockade
-  Units: Single Row** (Settings > Interface) restores the original's single crowded row.
+  citizens. The first units are in the bottom row, the next ones above them, and the farthest
+  units in the top row; the second row from the bottom is shifted four pixels right and the
+  third another four. More units share a row by moving closer together. The unit under the
+  pointer is still the one selected, dragged, or opened in the profession menu or Colonopedia.
+  **Stockade Units: Single Row** (Settings > Interface) restores the original's single crowded
+  row.
 - **100 trade routes**, not the original's 12: the 12 was the 1994 program's memory, not a rule.
   Past 12 the list scrolls.
 - **Route ended**: when a wagon train or ship stops following its trade route because it can go
