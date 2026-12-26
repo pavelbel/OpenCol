@@ -76,6 +76,9 @@ static const IniKey k_keys[] = {
     {"Interface", "route-notice", "on",
      "on: a wagon train or ship that leaves its trade route says so on the message line, and why;\n"
      "off: the original's silence."},
+    {"Interface", "colony-unit-rows", "on",
+     "on: many units waiting at a colony's stockade are shown in two or three rows above the gate;\n"
+     "off: the original's single row."},
     {"Saves", "autosave-turns", "10", "The autosaves kept, one a turn, 0 to 99; 0: none."},
     {"Saves", "save-browser", "on",
      "on: Load Game and Save Game show each saved game's map, nation, difficulty, year, turn,\n"

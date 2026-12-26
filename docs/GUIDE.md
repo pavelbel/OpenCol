@@ -115,8 +115,8 @@ All five are on at first. Without the World View the edge, the middle button and
 the map as a click on the minimap or the VIEW menu does. Over a long list or report the wheel scrolls the list instead.
 **Interface** holds the original's Game Options and Colony Report Options, and OpenCol's
 **Village Notes**, **Action Cursors**, **Congress Details**, **Turn Report**, **Combat
-Analysis**, **Colony Names** and **Route Ended** (all described under *On the map*; the Turn
-Report is off at first, the others on). **Saves** has the
+Analysis**, **Colony Names**, **Route Ended** and **Stockade Units** (all described under *On the
+map*; the Turn Report is off at first, the others on). **Saves** has the
 original's Autosave (which saves the game every turn, and every ten years in a second slot) and
 **Keep the last 10 turns' autosaves**: each turn's autosave is kept besides, so you can go back
 up to ten turns; and **Show each save's map and facts**, the save browser (on at first; under
@@ -167,6 +167,11 @@ off in Settings.
   units on a square and the long popups (the map list, Go to, the trade routes) scroll smoothly
   with the wheel, the scroll bar, the arrow keys, PgUp/PgDn and Home/End, in place of the
   original's pages. Esc leaves a report; OK or Enter goes on to its next part.
+- **Stockade units in rows**: once twelve colonists wait at a colony's stockade, their icons take
+  two rows above the gate, and from nineteen three rows, in the manner of the score screen's
+  citizens; more units share a row by moving closer together. The unit under the pointer is
+  still the one selected, dragged, or opened in the profession menu or Colonopedia. **Stockade
+  Units: Single Row** (Settings > Interface) restores the original's single crowded row.
 - **100 trade routes**, not the original's 12: the 12 was the 1994 program's memory, not a rule.
   Past 12 the list scrolls.
 - **Route ended**: when a wagon train or ship stops following its trade route because it can go

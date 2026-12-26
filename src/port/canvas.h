@@ -207,6 +207,8 @@ bool settings_path_preview(void);
 bool settings_editor_click_paint(void);
 void settings_set_editor_click_paint(bool on);
 bool settings_action_cursors(void);
+/* Settings' INTERFACE: the units at a colony's stockade in rows when there are many */
+bool settings_colony_unit_rows(void);
 /* Load Game's "Quick save and autosaves...": whether there is one; the one chosen (NAME.SAV in out)
  * or false */
 bool settings_has_more_saves(void);

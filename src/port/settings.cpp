@@ -55,6 +55,8 @@
  *   colony-name-die=on | off        (the founding name box's die, and computer players' colonies
  *                                    named at random: colony_names.h)
  *   route-notice=on | off           (a unit that leaves its trade route says why: route_notice.h)
+ *   colony-unit-rows=on | off       (many units waiting at a colony's stockade are shown in
+ *                                    two or three rows, not the original's one: colony_screen.cpp)
  *   game=FOLDER                     (the game's folder the player chose: main.cpp's, kept here)
  * scale= is written once the player chose a scale: until then the window opens at the largest that
  * fits the display (display_fit_scale).
@@ -109,6 +111,7 @@ static bool s_turn_report = false; /* off by default: the player turns it on */
 static bool s_combat_detail = true, s_combat_difficulty = true;
 static bool s_colony_name_die = true;
 static bool s_route_notice = true;
+static bool s_colony_unit_rows = true;
 /* SAVES */
 static bool s_save_browser = true;
 static std::string s_path;
@@ -180,6 +183,11 @@ bool settings_path_preview(void)
 bool settings_action_cursors(void)
 {
     return s_action_cursors;
+}
+
+bool settings_colony_unit_rows(void)
+{
+    return s_colony_unit_rows;
 }
 
 static bool parse_screen(const char *v, int *w, int *h, bool *lines)
@@ -291,6 +299,8 @@ void settings_enable(const char *path, bool screen_given, bool pixels_given, boo
             s_colony_name_die = l != "colony-name-die=off";
         else if (!l.compare(0, 13, "route-notice="))
             s_route_notice = l != "route-notice=off";
+        else if (!l.compare(0, 17, "colony-unit-rows="))
+            s_colony_unit_rows = l != "colony-unit-rows=off";
     }
     village_notes_show(s_village_notes);
     congress_details_show(s_congress_details);
@@ -360,7 +370,7 @@ void settings_save(void)
         if (!put_snd[k])
             s_lines.push_back(snd[k]);
     /* INPUT, Stretch, SAVES: a line each, in place of its old one */
-    std::string more[21] = {s_edge_scroll ? "edge-scroll=on" : "edge-scroll=off",
+    std::string more[22] = {s_edge_scroll ? "edge-scroll=on" : "edge-scroll=off",
                             "edge-scroll-speed=" + std::to_string(s_edge_speed),
                             s_middle_drag ? "middle-drag=on" : "middle-drag=off",
                             s_left_drag ? "left-drag=on" : "left-drag=off",
@@ -377,6 +387,7 @@ void settings_save(void)
                             s_combat_difficulty ? "combat-difficulty=on" : "combat-difficulty=off",
                             s_colony_name_die ? "colony-name-die=on" : "colony-name-die=off",
                             s_route_notice ? "route-notice=on" : "route-notice=off",
+                            s_colony_unit_rows ? "colony-unit-rows=on" : "colony-unit-rows=off",
                             s_editor_click_paint ? "click-paint=on" : "click-paint=off",
                             world_view_setting() ? "world-view=on" : "world-view=off",
                             world_view_wood() ? "outside-map=wood" : "outside-map=black",
@@ -1050,7 +1061,7 @@ static void input_panel(void)
  * And opencol's Village Notes (village_notes.h), Action Cursors (action_cursor.h), Congress
  * Details (congress_choice.h), Turn Report (turn_report.h), Combat Analysis and its difficulty lines
  * (combat_detail.h), the colony name die (colony_names.h), the trade route notice (route_notice.h),
- * the player's, every game */
+ * the stockade's unit rows (colony_screen.cpp), the player's, every game */
 static void interface_menu(int in_game)
 {
     int open_on = 1;
@@ -1066,9 +1077,11 @@ static void interface_menu(int in_game)
              tr(s_combat_difficulty ? "interface.combat_difficulty_on" : "interface.combat_difficulty_off"),
              tr(s_colony_name_die ? "interface.colony_name_die_on" : "interface.colony_name_die_off"),
              tr(s_route_notice ? "interface.route_notice_on" : "interface.route_notice_off"),
+             tr(s_colony_unit_rows ? "interface.colony_unit_rows_on"
+                                   : "interface.colony_unit_rows_off"),
              tr("menu.back")},
             open_on);
-        if (ans >= 3 && ans <= 10) {
+        if (ans >= 3 && ans <= 11) {
             if (ans == 3) {
                 s_village_notes = !s_village_notes;
                 village_notes_show(s_village_notes);
@@ -1089,9 +1102,11 @@ static void interface_menu(int in_game)
             } else if (ans == 9) {
                 s_colony_name_die = !s_colony_name_die;
                 colony_name_die_show(s_colony_name_die);
-            } else {
+            } else if (ans == 10) {
                 s_route_notice = !s_route_notice;
                 route_notice_show(s_route_notice);
+            } else {
+                s_colony_unit_rows = !s_colony_unit_rows;
             }
             settings_save();
             open_on = ans;

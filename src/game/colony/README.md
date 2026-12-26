@@ -185,7 +185,7 @@ for the screen.
 - `colony_draw_title`: the title line: name, season, year and gold (for a computer colony outside a scout's visit and debug mode, its AI state instead).
 - `draw_buildings`, `draw_a_building`, `draw_a_tree`: the buildings panel; one building with its workers and output; an empty site.
 - `output_of_building`: what a building shows it makes, and the picture for it.
-- `draw_individual`, `draw_fort`: a building's workers; the colonist units on the square, drawn at the stockade.
+- `draw_individual`, `draw_fort`: a building's workers; the colonist units on the square, drawn at the stockade (with `colony-unit-rows` on, from twelve in two or three rows, matched by `gate_rows_hit`).
 - `draw_colonists`: the colonists row, food, crosses and bells, the Sons of Liberty and Tory percentages.
 - `draw_miscellaneous`: the bottom-right panel for its mode: `draw_make_list`, `draw_colony_units` or `draw_production`.
 - `draw_make_list`: what the colony makes and lacks.

@@ -345,6 +345,15 @@ msgctxt "interface.route_notice_off"
 msgid "Route Ended: Silent"
 msgstr ""
 
+#. the INTERFACE menu's switch for the stockade's units in rows (colony_screen.cpp), as it stands
+msgctxt "interface.colony_unit_rows_on"
+msgid "Stockade Units: Rows"
+msgstr ""
+
+msgctxt "interface.colony_unit_rows_off"
+msgid "Stockade Units: Single Row"
+msgstr ""
+
 #. the message line when a human's unit leaves its trade route (route_notice.cpp): %1$s the unit
 #. ("Wagon Train"), %2$s where it is (route.at or route.near, or nothing), %3$s why. The line holds
 #. 78 characters and a 320-pixel screen's width: keep it short; the place is left out when it does

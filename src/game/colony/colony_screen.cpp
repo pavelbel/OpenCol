@@ -538,6 +538,79 @@ void colony_draw_title(int16_t refresh)
     DrawAnyMessage(refresh, bufs);
 }
 
+/* opencol: the colonist units waiting at the stockade (Settings > Interface, colony-unit-rows).
+ * With many of them the original squeezes every icon into one 65-pixel row; from 12 on, spread
+ * them over two or three rows like the score screen's citizens.  The rows overlap vertically by
+ * eight pixels and stay in the stockade's own strip.  Both draw_fort and the stockade's mouse
+ * handling below use these functions, so a unit is drawn and selected at the same place. */
+enum {
+    GATE_SINGLE_MAX = 11,   /* the original's row is kept up to here */
+    GATE_ROW_STEP = 8,
+    GATE_CELL_WIDTH = 16,   /* the widest colonist icon (14) and its 2-pixel shadow offset */
+    GATE_ROWS_MAX = 3,
+    GATE_SCORE_STEP = 8     /* the score screen's spacing, used while a row has room for it */
+};
+
+struct GateRows {
+    int16_t rows;
+    int16_t cols;
+    int16_t step;
+    int16_t x;
+    int16_t y;
+};
+
+static bool gate_rows_on(int16_t count)
+{
+    return count > GATE_SINGLE_MAX && settings_offered() && settings_colony_unit_rows();
+}
+
+static void gate_rows_layout(int16_t count, int16_t x, int16_t y, int16_t span, GateRows &grid)
+{
+    int16_t rows;
+    int16_t width;
+
+    rows = (int16_t)((count + 8) / 9); /* no more than nine columns while they fit that way */
+    if (rows < 2)
+        rows = 2;
+    if (rows > GATE_ROWS_MAX)
+        rows = GATE_ROWS_MAX;
+    grid.rows = rows;
+    grid.cols = (int16_t)((count + rows - 1) / rows);
+    grid.step = grid.cols > 1 ? (int16_t)((span - GATE_CELL_WIDTH) / (grid.cols - 1)) : 1;
+    if (grid.step > GATE_SCORE_STEP)
+        grid.step = GATE_SCORE_STEP;
+    if (grid.step < 1)
+        grid.step = 1;
+    width = (int16_t)(((grid.cols - 1) * grid.step) + GATE_CELL_WIDTH);
+    grid.x = (int16_t)(x + ((span - width) >> 1));
+    grid.y = (int16_t)(y - (GATE_ROW_STEP * (rows - 1)));
+}
+
+/* the unit (0 is the first colonist unit in the stack) under the pointer, -1 for none.  Later
+ * icons cover earlier ones, so look from the last drawn unit back, as in_icon_row does. */
+static int16_t gate_rows_hit(int16_t count, int16_t x, int16_t y, int16_t span)
+{
+    GateRows grid;
+    int16_t i;
+    int16_t col;
+    int16_t row;
+    int16_t cx;
+    int16_t cy;
+
+    if (!gate_rows_on(count))
+        return -1;
+    gate_rows_layout(count, x, y, span, grid);
+    for (i = (int16_t)(count - 1); i >= 0; i--) {
+        col = (int16_t)(i % grid.cols);
+        row = (int16_t)(i / grid.cols);
+        cx = (int16_t)(grid.x + (col * grid.step));
+        cy = (int16_t)(grid.y + (row * GATE_ROW_STEP));
+        if (mouse_in_box(cx, cy, cx + GATE_CELL_WIDTH - 1, cy + 15))
+            return i;
+    }
+    return -1;
+}
+
 void draw_fort(int16_t x, int16_t y, int16_t count)
 {
     int16_t n2;
@@ -549,6 +622,49 @@ void draw_fort(int16_t x, int16_t y, int16_t count)
     DOS_LOCAL(int16_t, bi, );
     int16_t step;
     int16_t ux;
+
+    if (gate_rows_on(count)) {
+        GateRows grid;
+        int16_t shown;
+        int16_t col;
+        int16_t row;
+        int16_t cx;
+        int16_t cy;
+
+        shown = min(count, g_tile_colonists);
+        gate_rows_layout(shown, x, y, g_slot_span[3], grid);
+        n2 = 0;
+        for (ux = top_unit_in_square(g_cur_colony_rec->x, g_cur_colony_rec->y); ux >= 0; ux = next_unit(ux)) {
+            if (is_colonist(ux) == 0)
+                continue;
+            if (n2 >= shown)
+                break;
+            colonist = guy_number_of_unit(ux);
+            pic = get_icon(colonist);
+            col = (int16_t)(n2 % grid.cols);
+            row = (int16_t)(n2 / grid.cols);
+            cx = (int16_t)(grid.x + (col * grid.step));
+            cy = (int16_t)(grid.y + (row * GATE_ROW_STEP));
+            piece_icon_draw(pic, cx, cy, 7);
+            n2++;
+        }
+        if (g_dragging != 0 && g_colony_drag_mode == CAREA_COLONISTS)
+            sel = g_row_colonist;
+        else
+            sel = g_selected_colonist;
+        sel = (int16_t)(sel - g_cur_colony_rec->pop);
+        if (sel >= 0 && sel < n2) {
+            pic = get_icon((int16_t)(g_cur_colony_rec->pop + sel));
+            col = (int16_t)(sel % grid.cols);
+            row = (int16_t)(sel / grid.cols);
+            cx = (int16_t)(grid.x + (col * grid.step));
+            cy = (int16_t)(grid.y + (row * GATE_ROW_STEP));
+            /* the frame last, over the rows that would otherwise cover its edges */
+            frame_rect(cx - 1, cy + 1, (cx + g_icons->icon[pic].w) + 2, g_screen_port,
+                       cy + g_icons->icon[pic].h, 10);
+        }
+        return;
+    }
 
     n2 = 0;
     slotx = 3;
@@ -2222,7 +2338,10 @@ void colony_mouse_buildings(void)
         bx0 = g_site_pos[id].x;
         by0 = g_site_pos[id].y + 8;
         kind = g_site_kind[id];
-        if (mouse_in_rect(bx0, by0, g_label_w[kind], g_label_h[kind])) {
+        if (mouse_in_rect(bx0, by0, g_label_w[kind], g_label_h[kind])
+            || (base_building(g_site_building[id]) == BUILDING_STOCKADE
+                && gate_rows_hit(g_tile_colonists, g_kind_row_x[kind] + bx0,
+                                 g_kind_row_y[kind] + by0, g_slot_span[kind]) >= 0)) {
             building = g_site_building[id];
             if (g_mouse_held == 0) {
                 g_label_shown = 1;
@@ -2240,8 +2359,15 @@ void colony_mouse_buildings(void)
                 if (jobs >= 0) {
                     workers = guys_at_building(building) > 0 ? guys_at_building(building)
                                                              : (int16_t)(~guys_at_building(building) + 1);
-                    slot = in_icon_row(jobs + 82, workers, workers, g_kind_row_x[kind] + bx0,
-                                       g_kind_row_y[kind] + by0, g_slot_span[kind], g_slot_span[kind], 2);
+                    if (base_building(building) == BUILDING_STOCKADE
+                        && gate_rows_on(min(workers, (int16_t)g_tile_colonists)))
+                        slot = gate_rows_hit(min(workers, (int16_t)g_tile_colonists),
+                                             g_kind_row_x[kind] + bx0, g_kind_row_y[kind] + by0,
+                                             g_slot_span[kind]);
+                    else
+                        slot = in_icon_row(jobs + 82, workers, workers, g_kind_row_x[kind] + bx0,
+                                           g_kind_row_y[kind] + by0, g_slot_span[kind],
+                                           g_slot_span[kind], 2);
                     if (base_building(building) == BUILDING_STOCKADE) {
                         if (slot >= 0)
                             colonist = g_cur_colony_rec->pop + slot;

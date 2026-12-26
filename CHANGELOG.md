@@ -42,7 +42,7 @@ The original on the left, OpenCol on the right. Pictures live in `docs/changes/<
 | **Left button drags the map**: in the World View, a drag that does not start on your unit pans the map instead of sending the unit off (0.12) | ![OpenCol 0.11: a left drag across the map has become the dragoon's go-to, a route of 17 turns to Hartford](docs/changes/left-drag-pans/before.png) | ![With Left button drags the map: the same drag has moved the map, and the dragoon still waits for orders](docs/changes/left-drag-pans/after.png) |
 
 Still without pictures: the volume sliders, Exit to Main Menu's question, the map editor's
-Place menu, trade routes and boycotts, ships leaving an abandoned colony, Follow the Active Unit, Plant Forest, lists over the World View.
+Place menu, trade routes and boycotts, ships leaving an abandoned colony, Follow the Active Unit, Plant Forest, lists over the World View, the stockade's unit rows.
 
 ## Running it
 
@@ -73,6 +73,11 @@ Place menu, trade routes and boycotts, ships leaving an abandoned colony, Follow
 
 ## The screen
 
+- **Stockade units in rows**: once twelve colonists wait at a colony's stockade, their icons are
+  drawn in two rows above the gate, and from nineteen in three, instead of the original's one
+  crowded row; further units make the rows closer still. Every one is selected, dragged and
+  opened in the profession menu or Colonopedia at the same place it is drawn. **Stockade Units:
+  Single Row** in Settings > Interface gives the original's row. (next)
 - **Screen Size**: more of the map. The original shows 15 x 12 squares at 320 x 200; OpenCol
   can show it at 640 x 400 (35 x 24), 800 x 600 (45 x 37), 1280 x 800 or the whole window, with
   the menu bar and the sidebar filling the screen and the sidebar listing more of a stack. (0.4)
