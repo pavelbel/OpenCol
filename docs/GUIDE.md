@@ -174,8 +174,10 @@ off in Settings.
   third another four. More units share a row by moving closer together. The unit under the
   pointer is still the one selected, dragged, or opened in the profession menu or Colonopedia.
   The stockade and its units are drawn after the other buildings, in front of a dock or water
-  behind the gate. **Stockade Units: Single Row** (Settings > Interface) restores the original's
-  single crowded row.
+  behind the gate. With more than one row, the building caption moves up to the top of the top
+  row, leaving the units below visible; with one row it stays in the original's place.
+  **Stockade Units: Single Row** (Settings > Interface) restores the original's single crowded
+  row.
 - **100 trade routes**, not the original's 12: the 12 was the 1994 program's memory, not a rule.
   Past 12 the list scrolls.
 - **Route ended**: when a wagon train or ship stops following its trade route because it can go

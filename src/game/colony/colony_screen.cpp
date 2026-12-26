@@ -2362,6 +2362,7 @@ void colony_mouse_buildings(void)
     int16_t workers;
     DOS_LOCAL(int16_t, jobs, );
     int16_t kind;
+    int16_t label_y;
 
     slot = building = -1;
     if (colony_mouse_area() != CAREA_BUILDINGS)
@@ -2380,7 +2381,17 @@ void colony_mouse_buildings(void)
                 if ((uint8_t)building != g_labelled_building) {
                     g_labelled_building = building;
                     draw_buildings(0);
-                    label_building(building, bx0, by0, kind);
+                    label_y = by0;
+                    if (base_building(building) == BUILDING_STOCKADE
+                        && gate_rows_on(g_tile_colonists)) {
+                        GateRows grid;
+                        gate_rows_layout(g_tile_colonists, g_kind_row_x[kind] + bx0,
+                                         g_kind_row_y[kind] + by0, g_slot_span[kind], grid);
+                        /* the seven-pixel box overlaps the top row's first two pixels,
+                         * as the original's does */
+                        label_y = (int16_t)(gate_row_y(grid, (int16_t)(grid.rows - 1)) - 5);
+                    }
+                    label_building(building, bx0, label_y, kind);
                     screen_update(0, 8, 0, 8, 199, 120);
                     return;
                 }
