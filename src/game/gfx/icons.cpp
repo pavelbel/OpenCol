@@ -917,12 +917,70 @@ void draw_icon_scaled_under(int16_t icon, IconSheet__v2 *sheet, DosPort *port, i
     }
 }
 
+/* Soft shadows (Settings > Display > Soft Shadows; settings_soft_shadows): the shadow colour mixed
+ * with the palette pixel already in the port.  The port stores DAC indices, so for each possible
+ * underlying index the table holds the palette entry nearest the mixed colour.  Rebuilt when the
+ * colour or the palette changes (a fade, colour cycling, another screen's palette).
+ * kSoftShadowAlpha is the shadow's share: 0 leaves the pixel alone, 256 is the original's solid
+ * colour, and 128 is a half-and-half shadow. */
+enum { kSoftShadowAlpha = 128 };
+
+static const uint8_t *soft_shadow_map(uint8_t color)
+{
+    struct Table {
+        bool ready;
+        uint8_t color;
+        uint8_t dac[768];
+        uint8_t map[256];
+    };
+    static Table tables[2];
+    static int next;
+
+    const uint8_t *dac = platform_dac();
+    Table *table = nullptr;
+    for (Table &candidate : tables) {
+        if (candidate.ready && candidate.color == color && memcmp(candidate.dac, dac, 768) == 0) {
+            table = &candidate;
+            break;
+        }
+    }
+    if (table == nullptr) {
+        table = &tables[next++ & 1];
+        table->ready = true;
+        table->color = color;
+        memcpy(table->dac, dac, 768);
+        for (int under = 0; under < 256; under++) {
+            int r =
+                (dac[under * 3] * (256 - kSoftShadowAlpha) + dac[color * 3] * kSoftShadowAlpha + 128) >> 8;
+            int g =
+                (dac[under * 3 + 1] * (256 - kSoftShadowAlpha) + dac[color * 3 + 1] * kSoftShadowAlpha + 128)
+                >> 8;
+            int b =
+                (dac[under * 3 + 2] * (256 - kSoftShadowAlpha) + dac[color * 3 + 2] * kSoftShadowAlpha + 128)
+                >> 8;
+            int best = 0, best_distance = 0x7fffffff;
+            for (int at = 0; at < 256; at++) {
+                int dr = dac[at * 3] - r, dg = dac[at * 3 + 1] - g, db = dac[at * 3 + 2] - b;
+                int distance = dr * dr + dg * dg + db * db;
+                if (distance < best_distance) {
+                    best = at;
+                    best_distance = distance;
+                }
+            }
+            table->map[under] = (uint8_t)best;
+        }
+    }
+    return table->map;
+}
+
 void draw_icon_shadow(int16_t icon, IconSheet__v2 *sheet, DosPort *port, int16_t x, int16_t y, char color)
 {
     if (port_is_canvas(*port)) { /* the wide view's canvas (canvas.h) */
         canvas_draw_icon_shadow(icon, sheet, port, x, y, color);
         return;
     }
+    const uint8_t *shadow_map =
+        settings_offered() && settings_soft_shadows() ? soft_shadow_map((uint8_t)color) : nullptr;
     /* names chosen for the frame slots (the _asm block turns /Oe off) */
     int16_t eol8;
     int16_t pitch;
@@ -1060,7 +1118,10 @@ void draw_icon_shadow(int16_t icon, IconSheet__v2 *sheet, DosPort *port, int16_t
                         if ((int16_t)dx >= (int16_t)cx && (int16_t)dx < (int16_t)di) {
                             if (al != 0xfd) {
                                 al = (uint8_t)color; /* mov al, color: the rest of the run is color */
-                                seg_byte(es, bx) = al;
+                                if (shadow_map)
+                                    seg_byte(es, bx) = shadow_map[seg_byte(es, bx)];
+                                else
+                                    seg_byte(es, bx) = al;
                             }
                             bx += (uint16_t)dir;
                         }
@@ -1084,7 +1145,10 @@ void draw_icon_shadow(int16_t icon, IconSheet__v2 *sheet, DosPort *port, int16_t
                             if ((int16_t)dx >= (int16_t)cx && (int16_t)dx < (int16_t)di) {
                                 if (al != 0xfd) {
                                     al = (uint8_t)color; /* mov al, color: the rest of the run is color */
-                                    seg_byte(es, bx) = al;
+                                    if (shadow_map)
+                                        seg_byte(es, bx) = shadow_map[seg_byte(es, bx)];
+                                    else
+                                        seg_byte(es, bx) = al;
                                 }
                                 bx += (uint16_t)dir;
                             }
@@ -1095,7 +1159,10 @@ void draw_icon_shadow(int16_t icon, IconSheet__v2 *sheet, DosPort *port, int16_t
                         if ((int16_t)dx >= (int16_t)cx && (int16_t)dx < (int16_t)di) {
                             if (al != 0xfd) {
                                 al = (uint8_t)color; /* mov al, color */
-                                seg_byte(es, bx) = al;
+                                if (shadow_map)
+                                    seg_byte(es, bx) = shadow_map[seg_byte(es, bx)];
+                                else
+                                    seg_byte(es, bx) = al;
                             }
                             bx += (uint16_t)dir;
                         }

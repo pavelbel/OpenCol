@@ -145,6 +145,7 @@ Settings (settings.cpp):
 - `settings_edge_scroll_speed`: Input's Edge scroll speed, 1 to 10 (5 the first): how fast map_pan.cpp and the world view's camera scroll at the window's edge.
 - `settings_list_wheel`: the pixels a notch of the wheel moves a long list (OPENCOL.INI `list-wheel-pixels`, 4 to 64), which scroll_list.cpp reads.
 - `settings_path_preview`: Input's "Show go-to routes", which path_preview.cpp reads.
+- `settings_soft_shadows`: Display's "Soft Shadows" (OPENCOL.INI `soft-shadows=on|off`, on at first), which gfx/icons.cpp reads: a shadow mixes its colour with the ground's palette colour instead of covering it; the tests' program leaves it off.
 - `settings_editor_click_paint`, `settings_set_editor_click_paint`: the map editor's Paint Without Shift, kept in OPENCOL.INI (`[Editor] click-paint`; src/mapedit/run.cpp).
 - `settings_action_cursors`: Interface's "Action Cursors", which action_cursor.cpp reads.
 - `action_cursors_on`: whether the action cursors show: Settings, or OPENCOL_ACTION_CURSORS=1 in a program without them.

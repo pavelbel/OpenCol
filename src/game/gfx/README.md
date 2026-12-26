@@ -54,7 +54,7 @@ same function back on it; `swap_out_rect` and `swap_in_rect` move canvas rows th
 - `draw_icon_scaled`: the same, scaled to a percentage by dropping rows and columns, centred on x and standing on y.
 - `icon_scaled_rect`: the rectangle a scaled icon covers (left, top, width, height, rounded), for the caller to clear or save; view's pieces uses it.
 - `draw_icon_under`, `draw_icon_scaled_under`: as `draw_icon` and `draw_icon_scaled`, but writing only where the port's pixel is 0 (drawing behind what is already there).
-- `draw_icon_shadow`: the icon's shape in one colour (its shadow or silhouette).
+- `draw_icon_shadow`: the icon's shape in one colour (its shadow or silhouette); with Settings' Soft Shadows on, the colour is mixed with the destination pixel's palette colour (`kSoftShadowAlpha` is the shadow's share: 128 is half, 256 solid).
 - `sort_16x16`: sorts n 16-bit keys ascending (unsigned), moving a byte array beside them; used by rule code (the AI's rankings, the natives' trade, independence, orders, combat, Europe's prices) as much as by screens.
 - `sort_16x16_wide`: the same sort with 16-bit payloads, for the port's raised limits (independence uses it).
 

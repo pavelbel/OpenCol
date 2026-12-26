@@ -207,6 +207,9 @@ bool settings_path_preview(void);
 bool settings_editor_click_paint(void);
 void settings_set_editor_click_paint(bool on);
 bool settings_action_cursors(void);
+/* Settings' DISPLAY: Soft Shadows, which gfx/icons.cpp reads (off in the tests' program, where
+ * settings_offered is false: the original's solid shadow) */
+bool settings_soft_shadows(void);
 /* Load Game's "Quick save and autosaves...": whether there is one; the one chosen (NAME.SAV in out)
  * or false */
 bool settings_has_more_saves(void);

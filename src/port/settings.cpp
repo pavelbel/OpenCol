@@ -23,6 +23,8 @@
  *   outside-map=wood | black        (what the world view shows past the map's edges)
  *   follow-unit=off | on            (the world view's camera centres on the active unit each time it
  *                                    is chosen or moves)
+ *   soft-shadows=on | off           (shadows mix with the ground's palette colour; off: the
+ *                                    original's solid black or grey shadow: icons.cpp)
  *   edge-scroll=on | off            (the map scrolls while the pointer rests at the window's edge)
  *   edge-scroll-speed=N             (how fast, 1 to 10; 5 is 900 points a second in the world view,
  *                                    a square every 90 ms without it)
@@ -109,6 +111,7 @@ static bool s_turn_report = false; /* off by default: the player turns it on */
 static bool s_combat_detail = true, s_combat_difficulty = true;
 static bool s_colony_name_die = true;
 static bool s_route_notice = true;
+static bool s_soft_shadows = true;
 /* SAVES */
 static bool s_save_browser = true;
 static std::string s_path;
@@ -180,6 +183,11 @@ bool settings_path_preview(void)
 bool settings_action_cursors(void)
 {
     return s_action_cursors;
+}
+
+bool settings_soft_shadows(void)
+{
+    return s_soft_shadows;
 }
 
 static bool parse_screen(const char *v, int *w, int *h, bool *lines)
@@ -258,6 +266,8 @@ void settings_enable(const char *path, bool screen_given, bool pixels_given, boo
             s_left_drag = l != "left-drag=off";
         else if (!l.compare(0, 12, "follow-unit="))
             world_view_set_follow(l == "follow-unit=on");
+        else if (!l.compare(0, 13, "soft-shadows="))
+            s_soft_shadows = l != "soft-shadows=off";
         else if (!l.compare(0, 11, "wheel-zoom="))
             s_wheel_zoom = l != "wheel-zoom=off";
         else if (!l.compare(0, 18, "list-wheel-pixels=")) {
@@ -360,7 +370,7 @@ void settings_save(void)
         if (!put_snd[k])
             s_lines.push_back(snd[k]);
     /* INPUT, Stretch, SAVES: a line each, in place of its old one */
-    std::string more[21] = {s_edge_scroll ? "edge-scroll=on" : "edge-scroll=off",
+    std::string more[22] = {s_edge_scroll ? "edge-scroll=on" : "edge-scroll=off",
                             "edge-scroll-speed=" + std::to_string(s_edge_speed),
                             s_middle_drag ? "middle-drag=on" : "middle-drag=off",
                             s_left_drag ? "left-drag=on" : "left-drag=off",
@@ -378,6 +388,7 @@ void settings_save(void)
                             s_colony_name_die ? "colony-name-die=on" : "colony-name-die=off",
                             s_route_notice ? "route-notice=on" : "route-notice=off",
                             s_editor_click_paint ? "click-paint=on" : "click-paint=off",
+                            s_soft_shadows ? "soft-shadows=on" : "soft-shadows=off",
                             world_view_setting() ? "world-view=on" : "world-view=off",
                             world_view_wood() ? "outside-map=wood" : "outside-map=black",
                             world_view_follow() ? "follow-unit=on" : "follow-unit=off"};
@@ -608,7 +619,8 @@ static void ui_scale_menu(int in_game)
         settings_save();
 }
 
-/* Display: the screen's size, the UI scale, the pixels' shape, and the pages over the map or alone */
+/* Display: the screen's size, the UI scale, the pixels' shape, the pages over the map or alone, and
+ * the World View's camera and soft shadows */
 static void display_menu(int in_game)
 {
     int open_on = 1;
@@ -616,7 +628,8 @@ static void display_menu(int in_game)
         int cw, ch;
         bool clines;
         screen_current(&cw, &ch, &clines);
-        char size[64], scale[32], pixels[64], pages[64], stretch[64], world[64], outside[64], follow[64];
+        char size[64], scale[32], pixels[64], pages[64], stretch[64], world[64], outside[64], follow[64],
+            shadows[64];
         if (!ch)
             snprintf(size, sizeof size, "%s", tr("display.screen_size_original"));
         else
@@ -634,9 +647,11 @@ static void display_menu(int in_game)
                  tr(world_view_wood() ? "display.outside_wood" : "display.outside_black"));
         snprintf(follow, sizeof follow, "%s",
                  tr(world_view_follow() ? "display.follow_on" : "display.follow_off"));
-        int ans =
-            menu(tr("display.title"),
-                 {size, scale, pixels, pages, stretch, world, outside, follow, tr("menu.back")}, open_on);
+        snprintf(shadows, sizeof shadows, "%s",
+                 tr(s_soft_shadows ? "display.soft_shadows_on" : "display.soft_shadows_off"));
+        int ans = menu(
+            tr("display.title"),
+            {size, scale, pixels, pages, stretch, world, outside, follow, shadows, tr("menu.back")}, open_on);
         if (ans == 1)
             screen_size_menu(in_game);
         else if (ans == 2)
@@ -661,6 +676,9 @@ static void display_menu(int in_game)
             settings_save();
         } else if (ans == 8) {
             world_view_set_follow(!world_view_follow());
+            settings_save();
+        } else if (ans == 9) {
+            s_soft_shadows = !s_soft_shadows;
             settings_save();
         } else
             return;

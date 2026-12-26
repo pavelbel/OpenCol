@@ -40,6 +40,7 @@ The original on the left, OpenCol on the right. Pictures live in `docs/changes/<
 | **The trade route editor at any screen size**: a window over the map, not a box in its corner that a click on the map closed (0.11) | ![OpenCol 0.10 at 960 x 600: the route editor drawn in the map's top left corner, over the menu bar](docs/changes/route-editor-page/before.png) | ![The fix: the same editor in a window in the middle, over the dimmed map](docs/changes/route-editor-page/after.png) |
 | **The World View keeps your unit on screen**: zoomed in, the next unit or End of Turn no longer throws the map to the middle of the continent (0.12) | ![OpenCol 0.11 zoomed in: the next unit is a dragoon in Danville on the east coast, but the map has jumped to Hartford in the west](docs/changes/world-view-camera/before.png) | ![The fix: the same moment, the map glides to Danville and its dragoon](docs/changes/world-view-camera/after.png) |
 | **Left button drags the map**: in the World View, a drag that does not start on your unit pans the map instead of sending the unit off (0.12) | ![OpenCol 0.11: a left drag across the map has become the dragoon's go-to, a route of 17 turns to Hartford](docs/changes/left-drag-pans/before.png) | ![With Left button drags the map: the same drag has moved the map, and the dragoon still waits for orders](docs/changes/left-drag-pans/after.png) |
+| **Soft Shadows**: units' and colonists' shadows keep the ground's colours instead of covering them (next) | ![The original: the frigate and wagon train in the New Haven sidebar, and the units on the map, have solid black shadows](docs/changes/soft-shadows/before.png) | ![OpenCol: the same shadows are a darker shade of the wood and ground beneath them](docs/changes/soft-shadows/after.png) |
 
 Still without pictures: the volume sliders, Exit to Main Menu's question, the map editor's
 Place menu, trade routes and boycotts, ships leaving an abandoned colony, Follow the Active Unit, Plant Forest, lists over the World View.
@@ -129,6 +130,11 @@ Place menu, trade routes and boycotts, ships leaving an abandoned colony, Follow
   View's next frame freed memory it did not own. Seen in debug builds since 0.10. (0.12)
 - **Pixels**: square, or as tall as a 1994 monitor showed them. (0.4)
 - **Stretch**: fill a large window, its shape kept, the pixels sharp. (0.6)
+- **Soft Shadows**: a unit's or colonist's shadow mixes its black or grey with the ground's
+  palette colour instead of covering the ground. Always half shadow and half ground: the share
+  is `kSoftShadowAlpha` in `src/game/gfx/icons.cpp` (0 to 256; 128 is half). On at first;
+  Settings > Display > **Soft Shadows**, or `soft-shadows = off` under `[Display]` in
+  `OPENCOL.INI`, gives the original's solid shadow. (next)
 
 ## Menus
 

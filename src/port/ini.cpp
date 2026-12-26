@@ -39,6 +39,9 @@ static const IniKey k_keys[] = {
     {"Display", "follow-unit", "off",
      "on: the world view centres on the active unit each time it is chosen or moves; off: only when\n"
      "it leaves the screen."},
+    {"Display", "soft-shadows", "on",
+     "on: a unit's shadow is half mixed with the ground's palette colour; off: the original's solid\n"
+     "black or grey shadow."},
     {"Sound", "music-volume", "100", "0 to 100, by 10s; 0 is the original's Event Music off."},
     {"Sound", "sound-volume", "100", "0 to 100, by 10s; 0 is the original's Sound Effects off."},
     {"Sound", "background-music", "on", "on or off: the original's Background Music."},
