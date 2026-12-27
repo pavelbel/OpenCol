@@ -177,6 +177,16 @@ msgctxt "display.follow_off"
 msgid "Follow the Active Unit: off"
 msgstr ""
 
+#. unit and colonist shadows mix half with the ground's colour instead of covering it
+msgctxt "display.soft_shadows_on"
+msgid "Soft Shadows: on"
+msgstr ""
+
+#. the original's solid black or grey shadows
+msgctxt "display.soft_shadows_off"
+msgid "Soft Shadows: off, the original's"
+msgstr ""
+
 msgctxt "screen_size.title"
 msgid "SCREEN SIZE"
 msgstr ""

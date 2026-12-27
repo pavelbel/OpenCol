@@ -58,3 +58,14 @@ def test_comments_and_spacing_and_case_are_the_files():
             'a commented-out key takes its line'
         assert section_of(lines, 'colour') == ('Mine', 'colour = blue'), lines
         assert sum(1 for l in lines if l.strip().lower().startswith('music-volume')) == 1, lines
+
+
+def test_soft_shadows_round_trip():
+    with Game(seed=0x0101, args='-D -D -C:N') as g:
+        lines = enable_and_save(g, '')
+        assert section_of(lines, 'soft-shadows') == ('Display', 'soft-shadows = on'), \
+            'the new setting is on by default'
+        lines = enable_and_save(g, '[Display]\nsoft-shadows = off\n')
+        assert section_of(lines, 'soft-shadows') == ('Display', 'soft-shadows = off'), lines
+        lines = enable_and_save(g, '[Display]\nsoft-shadows = on\n')
+        assert section_of(lines, 'soft-shadows') == ('Display', 'soft-shadows = on'), lines

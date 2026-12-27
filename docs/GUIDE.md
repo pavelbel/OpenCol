@@ -88,6 +88,10 @@ Open **Settings** from the main menu, or from the GAME menu while you play. **Di
   black.
 - **Follow the Active Unit** (off at first): the World View centres on the active unit each time
   it is chosen or moves, even when it is already on the screen.
+- **Soft Shadows** (on at first): a unit's or colonist's shadow mixes its colour with the ground
+  beneath it, instead of covering the ground with solid black or grey. The shadow is always half
+  shadow and half ground; off, it is the original's solid shadow. In `OPENCOL.INI` it is
+  `soft-shadows = off` under `[Display]`.
 
 OpenCol starts filling the window: a larger window, or full screen, shows more of the map, with
 no black bands beside it. Until you choose a UI Scale, it is the largest that leaves the screen
