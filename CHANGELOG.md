@@ -42,7 +42,7 @@ The original on the left, OpenCol on the right. Pictures live in `docs/changes/<
 | **Left button drags the map**: in the World View, a drag that does not start on your unit pans the map instead of sending the unit off (0.12) | ![OpenCol 0.11: a left drag across the map has become the dragoon's go-to, a route of 17 turns to Hartford](docs/changes/left-drag-pans/before.png) | ![With Left button drags the map: the same drag has moved the map, and the dragoon still waits for orders](docs/changes/left-drag-pans/after.png) |
 
 Still without pictures: the volume sliders, Exit to Main Menu's question, the map editor's
-Place menu, trade routes and boycotts, ships leaving an abandoned colony, Follow the Active Unit, Plant Forest, lists over the World View.
+Place menu, trade routes and boycotts, ships leaving an abandoned colony, Follow the Active Unit, Plant Forest, colonies-work-5x5, lists over the World View.
 
 ## Running it
 
@@ -425,6 +425,23 @@ with, in its saved games too; a 1994 saved game plays by the original's rules.
   - A saved game with it on loads only in an OpenCol that has it.
   - *Turn it off*: `europe-after-independence = 0` in `OPENCOL.INI`'s `[Rules]`, before a new
     game.
+- **colonies-work-5x5** (off at first; on is proposed): a colony can work 20 cells around it
+  instead of 8. (next)
+  - *Why*: the original's own tables already contain the larger ring, and `Colony.slots[20]`
+    already has room for its workers. The town halls that would have unlocked that radius
+    class cannot be built, so the original never reaches it.
+  - *With it on*: each colony, the computer players' too, works the full 5 x 5 field without its
+    four corners. Click, drag or use the arrow keys on the colony screen's outer cells. The
+    corners stay wood, external terrain and resources show, and another colony standing there
+    is framed red, unavailable, and hides its units. Fortified units on the other outer cells
+    still show. A colony's size limit becomes 32, as the engine's larger radius class already
+    specifies.
+  - *Not changed*: the original's 3 x 3 stays with the option off. The peaceful AI's rule
+    against fortifying beside another nation's colony still checks only the eight adjacent
+    squares, not the second ring.
+  - A saved game with it on loads only in an OpenCol that has it. No saved record grows: the
+    20 slots were already in every colony; the option travels as a required rule.
+  - *Turn it on*: `colonies-work-5x5 = 1` in `OPENCOL.INI`'s `[Rules]`, before a new game.
 
 ## By release
 

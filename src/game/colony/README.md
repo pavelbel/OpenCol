@@ -17,7 +17,8 @@ colony's square. Jobs 0 to 8 are worked on the land around the colony, jobs 9 to
 and jobs 19 to 24 are the roles a unit takes (colonist, pioneer, soldier, scout, dragoon,
 missionary); the numbers past them are only specialties (servant, criminal, convert). The land
 around the colony is a 5 x 5 grid with the colony at (2, 2); its 20 ring tiles are the colony's
-`slots[]`. Start from `new_turn_colony` for the rules, `set_job` and
+`slots[]`. The original works only the 8 touching the colony; the rule option
+`colonies-work-5x5` opens all 20. Start from `new_turn_colony` for the rules, `set_job` and
 `compute_colony_yield` for jobs and production, `create_colony` for founding, and `colony_show`
 for the screen.
 
@@ -80,7 +81,7 @@ for the screen.
 - `guys_at_building`: how many colonists work in a building. For the stockade's line it gives minus the number of colonist units on the square.
 - `job_is_useful`: 0 if the job has no building, 1 if it has one, 2 if that building can be upgraded.
 - `get_warehouse`: how much of each goods the colony can store (100, 200 or 300).
-- `colony_map_status`, `colony_max_size`: the colony's radius class (2, more with the higher town halls, which cannot be built in play) and the size limit that goes with it.
+- `colony_map_status`, `colony_max_size`: the colony's radius class (2, more with the higher town halls, which cannot be built in play; the rule option `colonies-work-5x5` gives 4) and the size limit that goes with it.
 - `reset_building_sequence`: switches to the event random stream and seeds it from the colony's position, so each colony's buildings always stand in the same places.
 
 ### Colonists and jobs
@@ -105,7 +106,7 @@ for the screen.
 - `get_indian`, `set_indian`: whether a tile's native claim is settled (bought or taken).
 - `colonist_find`, `pick_up_colonist`: where a colonist works on the grid; take it off its tile.
 - `colony_owns_tile`: whether a map tile is the colony's square or within its radius.
-- `colony_field_status`: what blocks a tile: outside the radius or unexplored, a foreign European soldier fortified on it (which is spotted), a rumour, a village, another colony or its worker, or the centre.
+- `colony_field_status`: what blocks a tile: outside the radius or unexplored, a foreign European soldier fortified on it (which is spotted), a rumour, a village, another colony (whose own units are neither marked nor spotted) or its worker, or the centre.
 - `colony_field_table`: fills `g_grid_marks` with `colony_field_status`, once per `set_colony`.
 - `colony_indian_table`: which tribe claims each free land tile (none with Peter Minuit, or without the treaty bit for that tribe), and gives unblocked claimed tiles to that tribe on the map.
 - `pick_up_invalid_colonists`: takes colonists off blocked tiles.
