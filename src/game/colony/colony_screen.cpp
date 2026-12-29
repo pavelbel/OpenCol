@@ -16,6 +16,15 @@
 #include "units/units.h"
 #include "view/view.h"
 
+/* opencol: whether a cell of the colony's surroundings belongs to its work area. With the
+ * original radius only the inner 3 x 3; with a larger one every cell near_enough leaves in. */
+static int16_t colony_cell_allowed(int16_t col, int16_t row)
+{
+    if (colony_map_status() == 2)
+        return col > 0 && row > 0 && col < 4 && row < 4;
+    return near_enough((int16_t)(col - 2), (int16_t)(row - 2), colony_map_status());
+}
+
 int16_t siege_check(int16_t *best_out, int16_t *own_out, int16_t *total_out)
 {
     int16_t vj;
@@ -433,19 +442,28 @@ void draw_colony_map(int16_t redraw)
     int16_t job;
     int16_t unit;
     int16_t colonist;
+    int16_t wide;
 
     g_draw_labels = g_show_icon_counts;
     colx = 200;
     fill_rect_wood(g_screen_port, colx, 8, 120, 120, g_map_frame_colour);
-    colony_restore(224, 32, 72, 72);
+    /* opencol: with a larger radius every workable cell is copied from the 5 x 5 map
+     * generate_colony_base_map drew; the cells outside it (the four corners) keep the wood. The
+     * original shows its inner 3 x 3 in one piece. */
+    wide = colony_map_status() != 2;
+    if (!wide)
+        colony_restore(224, 32, 72, 72);
     frame_rect(199, 7, 320, g_screen_port, 128, 0);
-    frame_rect(223, 31, 296, g_screen_port, 104, 0);
+    if (!wide)
+        frame_rect(223, 31, 296, g_screen_port, 104, 0);
     for (row = 0; row < 5; row++) {
         for (colx = 0; colx < 5; colx++) {
             xi = (colx * 24) + 200;
             yj = (row * 24) + 8;
-            if (colx == 0 || row == 0 || colx == 4 || row == 4)
+            if (!colony_cell_allowed(colx, row))
                 continue;
+            if (wide)
+                colony_restore(xi, yj, 24, 24);
             marke = (uint8_t)g_grid_marks[colx][row];
             if (marke & 0x40)
                 frame_rect(xi, yj, xi + 23, g_screen_port, yj + 23, 12);

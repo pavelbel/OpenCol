@@ -221,6 +221,10 @@ int16_t colony_map_status(void)
 {
     int16_t n;
 
+    /* opencol: the rule option gives every colony the largest radius class, the one whose 5 x 5
+     * field has 20 workable cells (four corners stay outside it) */
+    if (rule(RULE_COLONIES_WORK_5X5))
+        return 4;
     n = building_level(BUILDING_TOWN_HALL_2);
     return (n > 2 ? 2 : n) + 2;
 }
