@@ -49,6 +49,9 @@ static const RuleInfo k_rules[] = {
      "Once the War of Independence is won, ships may sail to Europe and back again. The original "
      "refuses it from the Declaration to the end of the game, saying ships cannot sail to Europe "
      "for the duration of the war, even after it is over."},
+    {RULE_COLONIES_WORK_5X5, "colonies-work-5x5", 2, 0, RULE_SIMULATION,
+     "Every colony, the computer players' too, may work the 20 cells around it: the full 5 x 5 "
+     "field without its four corners. The original works only the 8 cells touching the colony."},
 };
 enum { N_RULES = sizeof k_rules / sizeof k_rules[0] };
 /* each option's value, by its place in the table; 0 is the original's (zeroed as a static) */

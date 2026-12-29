@@ -221,6 +221,10 @@ int16_t colony_map_status(void)
 {
     int16_t n;
 
+    /* opencol: the rule option gives every colony the largest radius class, the one whose 5 x 5
+     * field has 20 workable cells (four corners stay outside it) */
+    if (rule(RULE_COLONIES_WORK_5X5))
+        return 4;
     n = building_level(BUILDING_TOWN_HALL_2);
     return (n > 2 ? 2 : n) + 2;
 }
@@ -1558,7 +1562,10 @@ int16_t colony_field_status(int16_t cx, int16_t cy)
         return flagsl;
     }
     owner = is_unit(x, y);
-    if (owner >= 0 && owner != g_cur_colony_rec->nation && terrain_is_ocean(x, y) == 0 && owner < 4) {
+    /* opencol: a foreign colony's own square shows the colony, not the units inside it; the
+     * fortified units on the other squares of the field stay marked and are spotted as before */
+    if (owner >= 0 && owner != g_cur_colony_rec->nation && terrain_is_ocean(x, y) == 0 && owner < 4
+        && is_colony(x, y) < 0) {
         u4 = top_unit_in_square(x, y);
         while (u4 >= 0) {
             if ((unit_type_of(u4).attack > 1

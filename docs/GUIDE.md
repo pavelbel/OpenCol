@@ -232,6 +232,7 @@ closed:
     raised-limits = 1
     colonies-after-independence = 1
     europe-after-independence = 1
+    colonies-work-5x5 = 0
 
 A `rules = ...:1,...` line from OpenCol 0.7 is made those lines at the next start.
 
@@ -273,12 +274,20 @@ A `rules = ...:1,...` line from OpenCol 0.7 is made those lines at the next star
   keep playing, your ships can sail to Europe and back again. The original refuses for the rest
   of the game, saying ships cannot sail to Europe "for the duration of the War of Independence"
   even after the war is over. During the war nothing changes.
+- **colonies-work-5x5** (off at first; on is proposed): each colony can work 20 cells around it
+  — the 5 x 5 field without the four corners. Click or drag a colonist onto an outer cell, or
+  move the cell cursor there with the arrow keys. The original's 3 x 3 remains when this is off.
+  Resources and fortified units in the outer ring show on the colony screen; another colony's
+  square is framed red, cannot be worked, and hides the units inside it. The computer players
+  use the larger field too, and a colony's size limit becomes 32. A saved game with this on
+  loads only in an OpenCol that has the option. The peaceful AI's rule against fortifying beside
+  another nation's colony still covers only the eight adjacent squares.
 
 The next new game takes those options and keeps them to its end: its saved games
 carry them, and loading one plays by them, whatever `OPENCOL.INI` says by then. A 1994 saved game
 plays by the original's rules. `OPENCOL.LOG` says which rules each game plays by
-("rules (a new game): ..."). A saved game with an option that changes how the game plays (the
-second, the fourth, the fifth, the sixth and the seventh above) loads only in an OpenCol that has that option.
+("rules (a new game): ..."). A saved game with an option that changes the simulation (all but
+the first and third above) loads only in an OpenCol that has that option.
 
 ## The map editor
 

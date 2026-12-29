@@ -74,6 +74,10 @@ enum Rule {
      * refuses it from the Declaration to the end of the game, the war won or not (OPCOL-103). 1 by
      * default */
     RULE_EUROPE_AFTER_INDEPENDENCE = 15,
+    /* 1: every colony works the 20 cells around it: the full 5 x 5 field without its four corners.
+     * The computer players use them too, and the colony's size limit is the 32 that goes with this
+     * radius class. 0, the original's: only the 8 cells next to the colony */
+    RULE_COLONIES_WORK_5X5 = 16,
 };
 
 /* what an option changes, which decides whether a saved game needs it (rules-plan.md):
