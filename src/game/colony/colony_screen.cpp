@@ -465,7 +465,9 @@ void draw_colony_map(int16_t redraw)
             if (wide)
                 colony_restore(xi, yj, 24, 24);
             marke = (uint8_t)g_grid_marks[colx][row];
-            if (marke & 0x40)
+            /* opencol: the other colony's square is unavailable too, so the rule's larger field
+             * marks it like the square of that colony's worker */
+            if (marke & (0x20 | 0x40))
                 frame_rect(xi, yj, xi + 23, g_screen_port, yj + 23, 12);
             if (marke == 0 && g_tile_tribe[colx][row] >= 0)
                 draw_icon(109, (IconSheet__v2 *)(g_icons), &g_screen_port, xi + 8, yj + 4);
@@ -2337,7 +2339,7 @@ void colony_mouse_map(void)
     ry = min((int16_t)(g_mouse_y - 8), 119);
     coln = rx / 24;
     row = ry / 24;
-    if (coln == 0 || row == 0 || coln == 4 || row == 4)
+    if (!colony_cell_allowed(coln, row))
         return;
     if (g_colony_drag_mode == CDRAG_COLONIST) {
         if (g_mouse_clicked == 0)
@@ -3604,8 +3606,17 @@ void colony_key(int16_t key)
             break;
         }
         if (dx != 0 || dy != 0) {
-            g_cell_col = wrap_index(dx + g_cell_col - 1, 3) + 1;
-            g_cell_row = wrap_index(dy + g_cell_row - 1, 3) + 1;
+            if (colony_map_status() == 2) {
+                g_cell_col = wrap_index(dx + g_cell_col - 1, 3) + 1;
+                g_cell_row = wrap_index(dy + g_cell_row - 1, 3) + 1;
+            } else {
+                /* opencol: the larger field wraps over its 5 x 5 square and steps over the cells
+                 * outside the work area (its four corners, or those outside a smaller radius) */
+                do {
+                    g_cell_col = wrap_index(dx + g_cell_col, 5);
+                    g_cell_row = wrap_index(dy + g_cell_row, 5);
+                } while (!colony_cell_allowed(g_cell_col, g_cell_row));
+            }
             g_panel_toggle = 0;
             colony_cursor_update();
             return;
