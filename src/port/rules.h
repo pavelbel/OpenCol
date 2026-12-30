@@ -78,6 +78,10 @@ enum Rule {
      * The computer players use them too, and the colony's size limit is the 32 that goes with this
      * radius class. 0, the original's: only the 8 cells next to the colony */
     RULE_COLONIES_WORK_5X5 = 16,
+    /* 1: a colony may build two more Warehouse Expansions: the third warehouse level holds 400 of
+     * each goods and the fourth 500. The third and fourth cost 120 hammers and 40 tools, then 160
+     * hammers and 60 tools. 0, the original's: one expansion and 300 */
+    RULE_MORE_WAREHOUSE_EXPANSIONS = 17,
 };
 
 /* what an option changes, which decides whether a saved game needs it (rules-plan.md):

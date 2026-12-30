@@ -610,6 +610,21 @@ msgctxt "advisor.summary"
 msgid "%1$d villages known, %2$d visited."
 msgstr ""
 
+#. the third warehouse level's build project (the rule option more-warehouse-expansions)
+msgctxt "colony.warehouse_expansion2"
+msgid "Warehouse Expansion 2"
+msgstr ""
+
+#. the fourth warehouse level's build project (the rule option more-warehouse-expansions)
+msgctxt "colony.warehouse_expansion3"
+msgid "Warehouse Expansion 3"
+msgstr ""
+
+#. the popup when the rule option more-warehouse-expansions is on and every expansion is built
+msgctxt "colony.nomorewarehouse"
+msgid "This colony has all its warehouse expansions, Your Excellency."
+msgstr ""
+
 #. the Turn Report's title (turn_report.cpp): the colonies' messages at the start of a turn
 msgctxt "turn.title"
 msgid "TURN REPORT"

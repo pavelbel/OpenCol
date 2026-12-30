@@ -233,6 +233,7 @@ closed:
     colonies-after-independence = 1
     europe-after-independence = 1
     colonies-work-5x5 = 0
+    more-warehouse-expansions = 0
 
 A `rules = ...:1,...` line from OpenCol 0.7 is made those lines at the next start.
 
@@ -282,6 +283,13 @@ A `rules = ...:1,...` line from OpenCol 0.7 is made those lines at the next star
   use the larger field too, and a colony's size limit becomes 32. A saved game with this on
   loads only in an OpenCol that has the option. The peaceful AI's rule against fortifying beside
   another nation's colony still covers only the eight adjacent squares.
+- **more-warehouse-expansions** (off at first; the default is for the community to decide): a
+  colony may build two more Warehouse Expansions. The third warehouse level holds 400 of each
+  goods and the fourth 500. The same project is shown as Warehouse Expansion 2 and then
+  Warehouse Expansion 3, with higher costs: 120 hammers and 40 tools, then 160 hammers and 60
+  tools (the original expansion stays 80 and 20). The computer players build them too, aiming
+  for four warehouse levels as their population grows. The original allows one expansion and
+  stops at 300.
 
 The next new game takes those options and keeps them to its end: its saved games
 carry them, and loading one plays by them, whatever `OPENCOL.INI` says by then. A 1994 saved game

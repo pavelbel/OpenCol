@@ -18,6 +18,8 @@ RULE = 'colonies-work-5x5'
 # the 5 x 5 square except its centre and its four corners.
 OUTER = [(col, row) for row in range(5) for col in range(5)
          if (col, row) != (2, 2) and (col, row) not in ((0, 0), (0, 4), (4, 0), (4, 4))]
+INNER = [(col, row) for row in range(1, 4) for col in range(1, 4) if (col, row) != (2, 2)]
+RING = [p for p in OUTER if p not in INNER]
 CORNERS = [(0, 0), (0, 4), (4, 0), (4, 4)]
 
 
@@ -49,7 +51,9 @@ def test_the_original_radius_works_only_the_inner_ring():
         g.call('set_colony', i)
         assert g.call('colony_map_status') == 2
         assert g.call('colony_max_size') == 8
-        for col, row in OUTER:
+        for col, row in INNER:
+            assert g.call('colony_owns_tile', x + col - 2, y + row - 2) == 1
+        for col, row in RING:
             assert g.call('colony_owns_tile', x + col - 2, y + row - 2) == 0
 
 
@@ -73,7 +77,7 @@ def place_outer_worker(g):
     i, x, y = inside_colony(g)
     g.call('set_colony', i)
     g.call('colony_indian_table')
-    for col, row in OUTER:
+    for col, row in RING:
         if g.call('colony_field_status', col, row) != 0:
             continue
         g.call('pick_up_colonist', 0)
@@ -81,7 +85,7 @@ def place_outer_worker(g):
         g.call('set_job', 0, C.JOB_FISHERMAN if g.call('terrain_is_ocean', *tile) else C.JOB_FARMER)
         g.call('set_field', col, row, 0)
         g.call('compute_colony_parameters')
-        assert g.call('get_field', col, row) == 0, 'the outer cell keeps its colonist'
+        assert g.call('get_field', col, row) == b'\x00', 'the outer cell keeps its colonist'
         return i, col, row
     raise AssertionError('no free outer cell for a worker')
 
@@ -103,5 +107,5 @@ def test_an_outer_worker_survives_a_save_and_load():
         g.call('set_colony', i)
         g.call('colony_indian_table')
         g.call('compute_colony_parameters')
-        assert g.call('get_field', col, row) == 0, 'the worker stays in the outer cell'
+        assert g.call('get_field', col, row) == b'\x00', 'the worker stays in the outer cell'
         assert g.call('colony_map_status') == 4

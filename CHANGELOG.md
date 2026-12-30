@@ -43,7 +43,9 @@ The original on the left, OpenCol on the right. Pictures live in `docs/changes/<
 | **Soft Shadows**: units' and colonists' shadows keep the ground's colours instead of covering them (next) | ![The original: the frigate and wagon train in the New Haven sidebar, and the units on the map, have solid black shadows](docs/changes/soft-shadows/before.png) | ![OpenCol: the same shadows are a darker shade of the wood and ground beneath them](docs/changes/soft-shadows/after.png) |
 
 Still without pictures: the volume sliders, Exit to Main Menu's question, the map editor's
-Place menu, trade routes and boycotts, ships leaving an abandoned colony, Follow the Active Unit, Plant Forest, colonies-work-5x5, lists over the World View, the stockade's unit rows.
+Place menu, trade routes and boycotts, ships leaving an abandoned colony, Follow the Active Unit,
+Plant Forest, colonies-work-5x5, the extra warehouse levels, lists over the World View, the
+stockade's unit rows.
 
 ## Running it
 
@@ -466,6 +468,18 @@ with, in its saved games too; a 1994 saved game plays by the original's rules.
   - A saved game with it on loads only in an OpenCol that has it. No saved record grows: the
     20 slots were already in every colony; the option travels as a required rule.
   - *Turn it on*: `colonies-work-5x5 = 1` in `OPENCOL.INI`'s `[Rules]`, before a new game.
+- **more-warehouse-expansions** (off at first; the default is for the community to decide): a
+  colony may build two more Warehouse Expansions, to 400 and then 500 of each goods. (next)
+  - *Why*: the original allows one Warehouse Expansion and stops at 300. A large colony has
+    only that much room for each cargo.
+  - *With it on*: the same warehouse project can be built twice more. Its next two levels are
+    shown as Warehouse Expansion 2 and 3, hold 400 and then 500 of each goods, and cost 120
+    hammers and 40 tools, then 160 hammers and 60 tools. The original expansion keeps its 80
+    hammers and 20 tools. The computer players aim for four warehouse levels as their
+    population grows, and their other uses of the warehouse follow the larger capacity.
+  - A saved game with it on loads only in an OpenCol that has it.
+  - *Turn it on*: `more-warehouse-expansions = 1` in `OPENCOL.INI`'s `[Rules]`, before a new
+    game.
 
 ## By release
 

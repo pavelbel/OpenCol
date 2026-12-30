@@ -55,7 +55,7 @@ for the screen.
 ### The colony's new turn (colony.cpp)
 - `new_turn_colony`: the colony's whole turn. It runs the fort's fire, production, custom house sales (taxed for the Crown), bells and Sons of Liberty with their messages, the Tory penalty (bad government), teaching, the free chance to become an expert, a new colonist or starvation, shortage warnings, hammers and the build item, crosses, warehouse overflow (a computer player sells it), the cargo-ready messages and mine depletion. A colony whose last colonist starves is deleted. At the end it opens the colony screen if the player asked to. (start here)
 - `possible_popup`: shows one of the colony's turn messages, only for the human player's colony. Unless the colony screen is open it centres the map on the colony (or a given tile) and, when asked, offers to open the colony. It returns 1 when the player chose to open it, and then sets the screen's panel mode when given.
-- `produce_something`: finishes the build item. It sets the building (the warehouse and capitol expansions are only counted; no third warehouse level), or creates the unit (no more wagon trains than colonies), resets the hammers and reports it. With hammers-and-bells-carry-over (src/port/rules.h), `new_turn_colony` then puts back those past the cost, at most the turn's.
+- `produce_something`: finishes the build item. It sets the building (the warehouse and capitol expansions are only counted; the rule option more-warehouse-expansions allows two more warehouse levels), or creates the unit (no more wagon trains than colonies), resets the hammers and reports it. With hammers-and-bells-carry-over (src/port/rules.h), `new_turn_colony` then puts back those past the cost, at most the turn's.
 - `colony_depletion`: marks as depleted the ore or silver resource under each ore or silver miner and reports it.
 - `colony_fortress`: a fort or fortress (stronger with artillery in the colony) fires on the first foreign ship of each ocean tile next to the colony (not on a nation at peace, unless a privateer), through a temporary unit and `combat_fight`.
 - `ai_sell`: which goods a computer player's custom house sells: not food, lumber, horses, tools or muskets, and no ore while the colony makes tools or muskets or has an armory.
@@ -80,7 +80,7 @@ for the screen.
 - `building_site`, `building_site_if_top`: the place on the colony screen where a building's line stands; the same, only when that building is the one shown there.
 - `guys_at_building`: how many colonists work in a building. For the stockade's line it gives minus the number of colonist units on the square.
 - `job_is_useful`: 0 if the job has no building, 1 if it has one, 2 if that building can be upgraded.
-- `get_warehouse`: how much of each goods the colony can store (100, 200 or 300).
+- `get_warehouse`: how much of each goods the colony can store (100, 200 or 300; 400 and 500 with the rule option more-warehouse-expansions).
 - `colony_map_status`, `colony_max_size`: the colony's radius class (2, more with the higher town halls, which cannot be built in play; the rule option `colonies-work-5x5` gives 4) and the size limit that goes with it.
 - `reset_building_sequence`: switches to the event random stream and seeds it from the colony's position, so each colony's buildings always stand in the same places.
 
@@ -137,7 +137,7 @@ for the screen.
 
 ### What to build
 - `get_production_class`: whether a build item is nothing, a building or a unit, and which.
-- `get_production_name`, `get_production_cost`: a build item's name; its hammers and tools.
+- `get_production_name`, `get_production_cost`: a build item's name; its hammers and tools. With more-warehouse-expansions the warehouse expansion is Warehouse Expansion 2 and 3 after the first, costing 120 hammers and 40 tools, then 160 hammers and 60 tools.
 - `eligible_to_build`, `count_eligible_builds`, `nth_eligible_build`: whether the colony may build an item (size, previous level, docks and drydocks need the coast, founding fathers, warehouse limit, shipyard, lumber mill, armory, wagon limit; never the higher town halls or the capitol; the current item stays allowed); the list of those it may build.
 
 ### Recomputing a colony
@@ -211,7 +211,7 @@ for the screen.
 
 ## Careful here
 
-- Rules show popups and ask questions. `new_turn_colony`, `produce_something` and `colony_depletion` report through `possible_popup`, which only shows for the human player's colony. `colony_fortress` centres the map and announces the fire before `combat_fight` when the player can see it. `try_to_set_job` (and so `colony_add_unit`) shows why a change is refused, and after `arm_indians` asks about native land and can spend gold. `find_colony` shows a dialog when the map marks a colony that no record matches, only when `draw_may_ask()`.
+- Rules show popups and ask questions. `new_turn_colony`, `produce_something` and `colony_depletion` report through `possible_popup`, which only shows for the human player's colony; its own message for the warehouse limit comes from OpenCol's text (i18n.h). `colony_fortress` centres the map and announces the fire before `combat_fight` when the player can see it. `try_to_set_job` (and so `colony_add_unit`) shows why a change is refused, and after `arm_indians` asks about native land and can spend gold. `find_colony` shows a dialog when the map marks a colony that no record matches, only when `draw_may_ask()`.
 - rand_range order: `new_turn_colony` draws for the pupil each teacher trains, for each free colonist's chance to become an expert, for whether a colony starves on the easy levels, for the colonist who starves and for mine depletion. Before starvation it calls `random_activate(g_random_seed)`. `make_building_table` draws from the event stream after `reset_building_sequence` reseeds it, so opening the colony screen (or `produce_something` while it is open) draws random numbers too.
 - Recomputing is not read-only. `compute_colony_parameters` takes colonists off blocked tiles and places them again (`preassign_colonists_to_fields`, through `set_job` and `set_field`, which can anger a tribe or pay it). `colony_panels_reset` also reorders the colonists (`sort_colonists_by_profession`). `colony_select_profession` puts the colonist through every job (`set_job`, `preassign_colonist_to_field`) and lends its equipment to the stock while the menu is built. Only `colony_screen_draw` is a pure draw (it gives back what the drawing changed). The others are marked `DRAW_SURVEY` as updates.
 - DOS_LOCAL locals are in many functions: `new_turn_colony`, `set_job`, `compute_yield`, `compute_colony_yield`, `preassign_colonist_to_field` (its `kind` is written by the static `preassign_result`), `colony_select_profession`, `colony_show` and most drawing functions. Never move, reorder or remove them.

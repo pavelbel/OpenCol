@@ -52,6 +52,10 @@ static const RuleInfo k_rules[] = {
     {RULE_COLONIES_WORK_5X5, "colonies-work-5x5", 2, 0, RULE_SIMULATION,
      "Every colony, the computer players' too, may work the 20 cells around it: the full 5 x 5 "
      "field without its four corners. The original works only the 8 cells touching the colony."},
+    {RULE_MORE_WAREHOUSE_EXPANSIONS, "more-warehouse-expansions", 2, 0, RULE_SIMULATION,
+     "A colony may build two more Warehouse Expansions: the third warehouse level holds 400 of each "
+     "goods and the fourth 500. The third and fourth cost 120 hammers and 40 tools, then 160 "
+     "hammers and 60 tools. The original stops at 300 after one expansion."},
 };
 enum { N_RULES = sizeof k_rules / sizeof k_rules[0] };
 /* each option's value, by its place in the table; 0 is the original's (zeroed as a static) */

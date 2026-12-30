@@ -4,6 +4,7 @@
 #include "port.h"
 #include "colony/colony.h"
 #include "data/data.h"
+#include "i18n.h" /* opencol: its own words */
 #include "lib/lib.h"
 #include "map/map.h"
 #include "natives/natives.h"
@@ -2086,7 +2087,12 @@ char *get_production_name(int16_t item)
     kind = get_production_class(item, &idx);
     switch (kind) {
     case 1:
-        str = strings(g_buildings[idx].name);
+        if (rule(RULE_MORE_WAREHOUSE_EXPANSIONS) && idx == BUILDING_WAREHOUSE_EXPANSIONS
+            && g_cur_colony_rec->warehouses >= 2)
+            str = (char *)(g_cur_colony_rec->warehouses == 2 ? tr("colony.warehouse_expansion2")
+                                                             : tr("colony.warehouse_expansion3"));
+        else
+            str = strings(g_buildings[idx].name);
         break;
     case 2:
         str = strings(g_unit_types[idx].name);
@@ -2110,6 +2116,15 @@ int16_t get_production_cost(int16_t item, int16_t *tools)
     case 1:
         hammers = g_buildings[idx].hammers;
         tool_cost7 = g_buildings[idx].tools * 10;
+        if (rule(RULE_MORE_WAREHOUSE_EXPANSIONS) && idx == BUILDING_WAREHOUSE_EXPANSIONS) {
+            if (g_cur_colony_rec->warehouses == 2) {
+                hammers = 120;
+                tool_cost7 = 40;
+            } else if (g_cur_colony_rec->warehouses >= 3) {
+                hammers = 160;
+                tool_cost7 = 60;
+            }
+        }
         break;
     case 2:
         hammers = g_unit_types[idx].hammers << 5;
@@ -2283,8 +2298,13 @@ int16_t eligible_to_build(int16_t item)
             ok = 0;
         if (idx == 30)
             ok = 0;
-        if (idx == 16 && get_warehouse() >= 300)
-            ok = 0;
+        if (idx == BUILDING_WAREHOUSE_EXPANSIONS) {
+            if (rule(RULE_MORE_WAREHOUSE_EXPANSIONS)) {
+                if (get_warehouse() >= 500)
+                    ok = 0;
+            } else if (get_warehouse() >= 300)
+                ok = 0;
+        }
         if ((idx == 23 || idx == 26 || idx == 29 || idx == 34 || idx == 5 || idx == 41)
             && has_father(g_cur_colony_rec->nation, FATHER_ADAM_SMITH) == 0)
             ok = 0;

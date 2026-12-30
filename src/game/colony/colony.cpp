@@ -16,8 +16,9 @@
 #include "turn_report.h" /* opencol: the colonies' messages on one page */
 #include "crash.h"       /* opencol: a ship with no sea beside its colony stops the game */
 
-char possible_popup(char *msg, int16_t ask, int16_t remember, int16_t x, int16_t y, int16_t mode,
-                    int16_t sound)
+/* opencol: the popup from the game's text or OpenCol's own (i18n.h) */
+static char possible_popup_from(char *txt, char *msg, int16_t ask, int16_t remember, int16_t x, int16_t y,
+                                int16_t mode, int16_t sound)
 {
     int16_t result = 0;
     DosPopup__v1 *pop = 0;
@@ -36,7 +37,7 @@ char possible_popup(char *msg, int16_t ask, int16_t remember, int16_t x, int16_t
     }
     set_name_slot(0, g_cur_colony_rec->name);
     g_popup_dude = mode;
-    pop = (DosPopup__v1 *)(text_dialog_plain(g_popup_game_txt, msg, 0));
+    pop = (DosPopup__v1 *)(text_dialog_plain(txt, msg, 0));
     if (pop == 0) {
         g_popup_dude = -1;
         return (char)result;
@@ -64,11 +65,18 @@ char possible_popup(char *msg, int16_t ask, int16_t remember, int16_t x, int16_t
     return (char)result;
 }
 
+char possible_popup(char *msg, int16_t ask, int16_t remember, int16_t x, int16_t y, int16_t mode,
+                    int16_t sound)
+{
+    return possible_popup_from(g_popup_game_txt, msg, ask, remember, x, y, mode, sound);
+}
+
 void produce_something(void)
 {
     int16_t kind;
     DOS_LOCAL(int16_t, index, );
     int16_t make;
+    char *built_name = 0L;
 
     kind = get_production_class(g_cur_colony_rec->item, &index);
     if (kind == 0)
@@ -76,10 +84,20 @@ void produce_something(void)
     if (kind == 1) {
         if (has_building(index))
             return;
-        if (index == BUILDING_WAREHOUSE_EXPANSIONS && g_cur_colony_rec->warehouses >= 2) {
-            g_msg_seen |=
-                possible_popup(LIT("NOMOREWAREHOUSE"), !g_msg_seen, CMODE_BUILDING, 0, 0, DUDE_COLONY, 0);
-            return;
+        if (index == BUILDING_WAREHOUSE_EXPANSIONS) {
+            if (rule(RULE_MORE_WAREHOUSE_EXPANSIONS)) { /* opencol: two more levels */
+                if (g_cur_colony_rec->warehouses >= 4) {
+                    g_msg_seen |= possible_popup_from(LIT("OPENCOL"), LIT("NOMOREWAREHOUSE"), !g_msg_seen,
+                                                      CMODE_BUILDING, 0, 0, DUDE_COLONY, 0);
+                    return;
+                }
+            } else if (g_cur_colony_rec->warehouses >= 2) {
+                g_msg_seen |=
+                    possible_popup(LIT("NOMOREWAREHOUSE"), !g_msg_seen, CMODE_BUILDING, 0, 0, DUDE_COLONY, 0);
+                return;
+            }
+            if (rule(RULE_MORE_WAREHOUSE_EXPANSIONS))
+                built_name = get_production_name(g_cur_colony_rec->item); /* before the next level */
         }
         if (index == BUILDING_WAREHOUSE || index == BUILDING_WAREHOUSE_EXPANSIONS) {
             g_cur_colony_rec->warehouses++;
@@ -112,7 +130,7 @@ void produce_something(void)
             g_nations[g_cur_colony_rec->nation].artillery_credit++;
     }
     g_cur_colony_rec->hammers = 0;
-    set_name_slot(1, get_production_name(g_cur_colony_rec->item));
+    set_name_slot(1, built_name != 0L ? built_name : get_production_name(g_cur_colony_rec->item));
     if (g_cur_colony_is_players) {
         if (kind == 1
             && (index == BUILDING_PRINTING_PRESS || index == BUILDING_NEWSPAPER || index == BUILDING_ARMORY
@@ -703,7 +721,7 @@ void new_turn_colony(int16_t colony)
             strcpy(text, LIT("SPOIL1"));
         } else
             strcpy(text, LIT("SPOIL2"));
-        if (g_cur_colony_rec->warehouses >= 2)
+        if (g_cur_colony_rec->warehouses >= (rule(RULE_MORE_WAREHOUSE_EXPANSIONS) ? 4 : 2))
             text[5] += 2;
         g_msg_seen |= possible_popup(text, !g_msg_seen, CMODE_GOODS, 0, 0, DUDE_COLONY, 0);
     }
@@ -716,7 +734,7 @@ void new_turn_colony(int16_t colony)
                 strcpy(text, LIT("CARGOREADY0"));
                 if (g_cur_colony_rec->stock[step] == hold) {
                     text[10] = '1';
-                    if (g_cur_colony_rec->warehouses >= 2)
+                    if (g_cur_colony_rec->warehouses >= (rule(RULE_MORE_WAREHOUSE_EXPANSIONS) ? 4 : 2))
                         text[10] = '2';
                 }
                 g_msg_seen |= possible_popup(text, !g_msg_seen, -1, 0, 0, DUDE_COLONY, 0);
