@@ -14,5 +14,8 @@ its keys are replaced. MIT, as OpenCol (LICENSE).
 <<settings.saves>>
 <<menu.back>>
 
+@NOMOREWAREHOUSE
+@width=190
+<<colony.nomorewarehouse>>
 
 @END

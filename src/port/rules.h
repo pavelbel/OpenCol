@@ -74,6 +74,11 @@ enum Rule {
      * refuses it from the Declaration to the end of the game, the war won or not (OPCOL-103). 1 by
      * default */
     RULE_EUROPE_AFTER_INDEPENDENCE = 15,
+    /* 1: a colony may build two more Warehouse Expansions: the third warehouse level holds 400 of
+     * each goods and the fourth 500. The third and fourth cost 120 hammers and 40 tools, then 160
+     * hammers and 60 tools. 0, the original's: one expansion and 300. 16 is the option
+     * colonies-work-5x5 of other builds' saves, so this takes 17 (rules.cpp) */
+    RULE_MORE_WAREHOUSE_EXPANSIONS = 17,
 };
 
 /* what an option changes, which decides whether a saved game needs it (rules-plan.md):

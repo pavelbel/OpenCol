@@ -1286,6 +1286,8 @@ static bool choose_early_build(ColonyPlan &p)
         return true;
     }
     want_warehouses_ = g_cur_colony_rec->pop / 6;
+    if (rule(RULE_MORE_WAREHOUSE_EXPANSIONS) && want_warehouses_ > 4) /* opencol: four levels */
+        want_warehouses_ = 4;
     if (g_cur_colony_rec->warehouses < (uint8_t)want_warehouses_ && g_cur_colony_rec->warehouses < 1
         && try_to_build(BUILDING_WAREHOUSE_EXPANSIONS) == 0)
         return true;

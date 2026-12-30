@@ -42,7 +42,8 @@ The original on the left, OpenCol on the right. Pictures live in `docs/changes/<
 | **Left button drags the map**: in the World View, a drag that does not start on your unit pans the map instead of sending the unit off (0.12) | ![OpenCol 0.11: a left drag across the map has become the dragoon's go-to, a route of 17 turns to Hartford](docs/changes/left-drag-pans/before.png) | ![With Left button drags the map: the same drag has moved the map, and the dragoon still waits for orders](docs/changes/left-drag-pans/after.png) |
 
 Still without pictures: the volume sliders, Exit to Main Menu's question, the map editor's
-Place menu, trade routes and boycotts, ships leaving an abandoned colony, Follow the Active Unit, Plant Forest, lists over the World View.
+Place menu, trade routes and boycotts, ships leaving an abandoned colony, Follow the Active Unit,
+Plant Forest, the extra warehouse levels, lists over the World View.
 
 ## Running it
 
@@ -424,6 +425,18 @@ with, in its saved games too; a 1994 saved game plays by the original's rules.
     tax rate stays where it was at the Declaration.
   - A saved game with it on loads only in an OpenCol that has it.
   - *Turn it off*: `europe-after-independence = 0` in `OPENCOL.INI`'s `[Rules]`, before a new
+    game.
+- **more-warehouse-expansions** (off at first; the default is for the community to decide): a
+  colony may build two more Warehouse Expansions, to 400 and then 500 of each goods. (next)
+  - *Why*: the original allows one Warehouse Expansion and stops at 300. A large colony has
+    only that much room for each cargo.
+  - *With it on*: the same warehouse project can be built twice more. Its next two levels are
+    shown as Warehouse Expansion 2 and 3, hold 400 and then 500 of each goods, and cost 120
+    hammers and 40 tools, then 160 hammers and 60 tools. The original expansion keeps its 80
+    hammers and 20 tools. The computer players aim for four warehouse levels as their
+    population grows, and their other uses of the warehouse follow the larger capacity.
+  - A saved game with it on loads only in an OpenCol that has it.
+  - *Turn it on*: `more-warehouse-expansions = 1` in `OPENCOL.INI`'s `[Rules]`, before a new
     game.
 
 ## By release

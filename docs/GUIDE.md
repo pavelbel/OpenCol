@@ -217,6 +217,7 @@ closed:
     raised-limits = 1
     colonies-after-independence = 1
     europe-after-independence = 1
+    more-warehouse-expansions = 0
 
 A `rules = ...:1,...` line from OpenCol 0.7 is made those lines at the next start.
 
@@ -258,12 +259,20 @@ A `rules = ...:1,...` line from OpenCol 0.7 is made those lines at the next star
   keep playing, your ships can sail to Europe and back again. The original refuses for the rest
   of the game, saying ships cannot sail to Europe "for the duration of the War of Independence"
   even after the war is over. During the war nothing changes.
+- **more-warehouse-expansions** (off at first; the default is for the community to decide): a
+  colony may build two more Warehouse Expansions. The third warehouse level holds 400 of each
+  goods and the fourth 500. The same project is shown as Warehouse Expansion 2 and then
+  Warehouse Expansion 3, with higher costs: 120 hammers and 40 tools, then 160 hammers and 60
+  tools (the original expansion stays 80 and 20). The computer players build them too, aiming
+  for four warehouse levels as their population grows. The original allows one expansion and
+  stops at 300.
 
 The next new game takes those options and keeps them to its end: its saved games
 carry them, and loading one plays by them, whatever `OPENCOL.INI` says by then. A 1994 saved game
 plays by the original's rules. `OPENCOL.LOG` says which rules each game plays by
 ("rules (a new game): ..."). A saved game with an option that changes how the game plays (the
-second, the fourth, the fifth, the sixth and the seventh above) loads only in an OpenCol that has that option.
+second, the fourth, the fifth, the sixth, the seventh, the eighth, the ninth and the tenth above)
+loads only in an OpenCol that has that option.
 
 ## The map editor
 
