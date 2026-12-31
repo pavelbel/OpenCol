@@ -1,9 +1,11 @@
 name: release
 
 # A release, from its tag: push vX.Y.Z and this builds every package, publishes the GitHub
-# release with the notes in docs/releases/vX.Y.Z.md, and tells the website. So a release can be
-# made from any machine (the steps: .claude/skills/release/SKILL.md). By hand too (Actions ->
-# release -> Run workflow, with the tag), to build a tag again after a failed run.
+# release with the notes in docs/releases/vX.Y.Z.md, and tells the website. A version with a
+# suffix such as 0.17.0-alpha.1 is published as a GitHub pre-release and does not tell the site;
+# in a fork the release stays in that fork. So a release can be made from any machine (the steps:
+# .claude/skills/release/SKILL.md). By hand too (Actions -> release -> Run workflow, with the
+# tag), to build a tag again after a failed run.
 #
 # The packages are tools/release.sh's, as on a developer's Mac: macOS and Windows on a Mac
 # runner, Linux in its container on a Linux runner. Each runner checks the release first
@@ -97,15 +99,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           v=${{ needs.check.outputs.version }}
+          prerelease=()
+          case "$v" in *-*) prerelease=(--prerelease) ;; esac
           if gh release view "$TAG" > /dev/null 2>&1; then
             # a run again: the same notes, the packages replaced
-            gh release edit "$TAG" --notes-file "docs/releases/$TAG.md"
+            gh release edit "$TAG" --notes-file "docs/releases/$TAG.md" "${prerelease[@]}"
             gh release upload "$TAG" packages/* --clobber
           else
             gh release create "$TAG" --verify-tag --title "OpenCol $v" \
-              --notes-file "docs/releases/$TAG.md" packages/*
+              --notes-file "docs/releases/$TAG.md" "${prerelease[@]}" packages/*
           fi
       - name: Tell the website
+        # An alpha is not for the public site, and a fork has no site to tell.
+        if: github.repository == 'OpenCol/OpenCol' && !contains(needs.check.outputs.version, '-')
         env:
           SITE_TOKEN: ${{ secrets.SITE_DISPATCH_TOKEN }}
         run: |

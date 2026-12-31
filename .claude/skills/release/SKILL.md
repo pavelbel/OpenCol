@@ -87,6 +87,20 @@ You don't have to wait for the workflow. Report the tag and the workflow run
 
 A run again replaces the packages and the notes.
 
+## Alpha and beta pre-releases
+
+A fork can publish a pre-release without touching OpenCol/OpenCol or its website:
+
+1. Use a version with a SemVer suffix, such as `0.17.0-alpha.1`, and the tag `v0.17.0-alpha.1`.
+   Mark CHANGELOG changes with the short form (`(0.17)`); the *By release* line and the notes
+   file `docs/releases/v0.17.0-alpha.1.md` use the full version.
+2. Pin the notes' pictures and CHANGELOG link to the fork's repository, and check them with:
+   ```sh
+   python3 tools/release_check.py 0.17.0-alpha.1 --repo OWNER/NAME
+   ```
+3. Push the tag. The release workflow marks any version with a suffix as a GitHub pre-release
+   (`--prerelease`), publishes its packages and notes in that repository, and skips the website.
+
 ## Building packages yourself
 
 `tools/release.sh` is what the runners run. Use it to try packages out before a release:

@@ -40,7 +40,7 @@ The original on the left, OpenCol on the right. Pictures live in `docs/changes/<
 | **The trade route editor at any screen size**: a window over the map, not a box in its corner that a click on the map closed (0.11) | ![OpenCol 0.10 at 960 x 600: the route editor drawn in the map's top left corner, over the menu bar](docs/changes/route-editor-page/before.png) | ![The fix: the same editor in a window in the middle, over the dimmed map](docs/changes/route-editor-page/after.png) |
 | **The World View keeps your unit on screen**: zoomed in, the next unit or End of Turn no longer throws the map to the middle of the continent (0.12) | ![OpenCol 0.11 zoomed in: the next unit is a dragoon in Danville on the east coast, but the map has jumped to Hartford in the west](docs/changes/world-view-camera/before.png) | ![The fix: the same moment, the map glides to Danville and its dragoon](docs/changes/world-view-camera/after.png) |
 | **Left button drags the map**: in the World View, a drag that does not start on your unit pans the map instead of sending the unit off (0.12) | ![OpenCol 0.11: a left drag across the map has become the dragoon's go-to, a route of 17 turns to Hartford](docs/changes/left-drag-pans/before.png) | ![With Left button drags the map: the same drag has moved the map, and the dragoon still waits for orders](docs/changes/left-drag-pans/after.png) |
-| **Soft Shadows**: units' and colonists' shadows keep the ground's colours instead of covering them (next) | ![The original: the frigate and wagon train in the New Haven sidebar, and the units on the map, have solid black shadows](docs/changes/soft-shadows/before.png) | ![OpenCol: the same shadows are a darker shade of the wood and ground beneath them](docs/changes/soft-shadows/after.png) |
+| **Soft Shadows**: units' and colonists' shadows keep the ground's colours instead of covering them (0.17) | ![The original: the frigate and wagon train in the New Haven sidebar, and the units on the map, have solid black shadows](docs/changes/soft-shadows/before.png) | ![OpenCol: the same shadows are a darker shade of the wood and ground beneath them](docs/changes/soft-shadows/after.png) |
 
 Still without pictures: the volume sliders, Exit to Main Menu's question, the map editor's
 Place menu, trade routes and boycotts, ships leaving an abandoned colony, Follow the Active Unit,
@@ -85,7 +85,7 @@ stockade's unit rows.
   caption moves up to the top of the top row, leaving the units below visible. Further units
   make the rows closer still. Every one is selected, dragged and opened in the profession menu
   or Colonopedia at the same place it is drawn. **Stockade Units: Single Row** in Settings >
-  Interface gives the original's row. (next)
+  Interface gives the original's row. (0.17)
 - **Screen Size**: more of the map. The original shows 15 x 12 squares at 320 x 200; OpenCol
   can show it at 640 x 400 (35 x 24), 800 x 600 (45 x 37), 1280 x 800 or the whole window, with
   the menu bar and the sidebar filling the screen and the sidebar listing more of a stack. (0.4)
@@ -122,7 +122,7 @@ stockade's unit rows.
   it afresh. With the World View on (the first setting), the window kept showing its own
   picture over those frames, so nothing on the map changed but the active unit's blinking. It
   now dissolves the same stages over its own picture, at its own camera and scale. A fix of
-  OpenCol's own World View; nothing to turn off. (next)
+  OpenCol's own World View; nothing to turn off. (0.17)
 - **Follow the Active Unit**: in Settings > Display, the World View centres on the active unit
   each time it is chosen or moves, on screen or not. Off at first (`follow-unit = on` in
   `OPENCOL.INI`'s `[Display]`). (0.12)
@@ -154,7 +154,7 @@ stockade's unit rows.
   palette colour instead of covering the ground. Always half shadow and half ground: the share
   is `kSoftShadowAlpha` in `src/game/gfx/icons.cpp` (0 to 256; 128 is half). On at first;
   Settings > Display > **Soft Shadows**, or `soft-shadows = off` under `[Display]` in
-  `OPENCOL.INI`, gives the original's solid shadow. (next)
+  `OPENCOL.INI`, gives the original's solid shadow. (0.17)
 
 ## Menus
 
@@ -452,7 +452,7 @@ with, in its saved games too; a 1994 saved game plays by the original's rules.
   - *Turn it off*: `europe-after-independence = 0` in `OPENCOL.INI`'s `[Rules]`, before a new
     game.
 - **colonies-work-5x5** (off at first; on is proposed): a colony can work 20 cells around it
-  instead of 8. (next)
+  instead of 8. (0.17)
   - *Why*: the original's own tables already contain the larger ring, and `Colony.slots[20]`
     already has room for its workers. The town halls that would have unlocked that radius
     class cannot be built, so the original never reaches it.
@@ -469,7 +469,7 @@ with, in its saved games too; a 1994 saved game plays by the original's rules.
     20 slots were already in every colony; the option travels as a required rule.
   - *Turn it on*: `colonies-work-5x5 = 1` in `OPENCOL.INI`'s `[Rules]`, before a new game.
 - **more-warehouse-expansions** (off at first; the default is for the community to decide): a
-  colony may build two more Warehouse Expansions, to 400 and then 500 of each goods. (next)
+  colony may build two more Warehouse Expansions, to 400 and then 500 of each goods. (0.17)
   - *Why*: the original allows one Warehouse Expansion and stops at 300. A large colony has
     only that much room for each cargo.
   - *With it on*: the same warehouse project can be built twice more. Its next two levels are
@@ -483,6 +483,9 @@ with, in its saved games too; a 1994 saved game plays by the original's rules.
 
 ## By release
 
+- **0.17.0-alpha.1** (2026-12-31): the first alpha of 0.17: rule options colonies-work-5x5
+  and more-warehouse-expansions (both off at first); Soft Shadows and stockade units in rows;
+  Show Hidden Terrain over the World View fixed.
 - **0.16.0** (2026-12-20): after a won War of Independence, found colonies and sail to Europe
   again (two rule options, on at first); raised-limits holds 2,000 units; bartered goods fill one hold.
 - **0.15.0** (2026-12-12): raised limits, 1,000 units and 100 colonies (`raised-limits`, on at first);
